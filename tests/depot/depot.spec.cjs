@@ -187,7 +187,8 @@ test('project cards keep the requested gap, column layout, and bounded titles re
         expect(copy.width/box.width).toBeLessThan(.50);
       } else {
         expect(result.direction).toBe('column');
-        expect(media.top).toBeGreaterThanOrEqual(copy.bottom-1);
+        // Stacked: the app visual and the text never overlap (the visual leads on narrow screens).
+        expect(media.top>=copy.bottom-1||copy.top>=media.bottom-1).toBe(true);
       }
     }
   }
@@ -625,8 +626,16 @@ test('no visible text is smaller than 12px', async ({page}) => {
   }
 });
 
-test('hidden navigation never takes keyboard focus', async ({page}) => {
+test('phones get one visible header with a menu; on desktop the hidden header never takes focus', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
+  await loaded(page);
+  await expect(page.locator('.depot-nav')).toBeHidden();
+  expect(await page.locator('.site-header').evaluate(el=>el.inert)).toBe(false);
+  await page.locator('.nav-toggle').click();
+  await expect(page.locator('#primary-nav a[href="#experience"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({width:1280,height:800});
+  await page.reload();
   await loaded(page);
   expect(await page.locator('.site-header').evaluate(el=>el.inert)).toBe(true);
   await expect(page.locator('.depot-explore-toggle, .depot-more-links')).toHaveCount(0);

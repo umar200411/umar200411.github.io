@@ -356,3 +356,55 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
   .depot-intro-link--primary::after, .lab-chip--a, .lab-chip--b, .project-art-chip { animation: none; }
   .depot-chip, .depot-chip--firebase, .depot-chip--dart { animation: depot-chip-in .8s var(--depot-ease, ease) .7s backwards; }
 }
+
+/* ==========================================================================
+   UI polish (December 2026, round 2)
+   ========================================================================== */
+
+/* Phones and small tablets: one clean header with a menu button instead of the hero's own link
+   row (which could not fit six links and was cut off). script.js keeps the header shown here. */
+@media (max-width: 900px) {
+  .depot-nav { display: none; }
+  .site-header { transform: none; }
+  .depot-page { padding-top: calc(var(--header-h) + 18px); }
+}
+
+/* Hero: calmer left column. The two paths are compact buttons that never wrap awkwardly. */
+.depot-intro h1 { max-width: 12ch; }
+@media (min-width: 901px) {
+  .hero-paths { display: flex; flex-wrap: wrap; gap: 12px; max-width: none; margin-top: 30px; }
+  .hero-path { flex: 0 0 auto; min-height: 0; padding: 13px 22px 14px; border-radius: 16px; }
+  .hero-path strong { white-space: nowrap; font-size: 17px; }
+}
+.depot-intro .depot-intro-actions { gap: 10px 18px; margin-top: 22px; }
+.hero-proof { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 6px 0 0; padding: 0; list-style: none; }
+.hero-proof a { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--muted); font-size: 15px; text-decoration: none; transition: color .2s ease; }
+.hero-proof a strong { color: var(--text); font-weight: 600; }
+.hero-proof a:hover { color: var(--text); }
+.hero-proof a > span:last-child { transition: transform .2s var(--ease); }
+.hero-proof a:hover > span:last-child { transform: translate(2px, -2px); }
+.hero-proof-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 22%, transparent); }
+:root[data-theme="light"] .hero-proof-dot { background: #4d7c0f; box-shadow: 0 0 0 3px rgba(77, 124, 15, .16); }
+.depot-intro .depot-intro-icon { width: 44px; height: 44px; }
+.depot-intro-note { margin-top: 18px; }
+
+/* Project cards: the case study is the main action; on phones the app comes first, then the story. */
+.project-card .case-study-link { font-size: 15px; }
+@media (max-width: 1100px) {
+  .project-card--beautify .project-art, .project-card--pulse .project-art { order: -1; }
+  .project-main > p { font-size: 16px; }
+}
+
+/* Case studies: a quick "at a glance" summary in the hero. */
+.case-glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; max-width: 560px; margin: 22px 0 26px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--line); }
+.case-glance > div { padding: 13px 16px; background: var(--bg-raised); }
+.case-glance dt { margin-bottom: 4px; color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.case-glance dd { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 15px; line-height: 1.35; }
+.case-glance-live { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 22%, transparent); }
+:root[data-theme="light"] .case-glance-live { background: #4d7c0f; }
+@media (max-width: 340px) { .case-glance { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .case-glance dd { font-size: 14px; } .case-glance > div { padding: 11px 13px; } }
+@media (max-width: 900px) {
+  .depot-intro .depot-intro-actions { margin-top: 18px; }
+  .hero-proof { flex-direction: column; gap: 2px; }
+}

@@ -140,6 +140,7 @@ document.addEventListener('click', event => {
 });
 
 const cssScrollProgress = !reduceMotion.matches && Boolean(window.CSS?.supports?.('animation-timeline: scroll()'));
+const compactLayout = window.matchMedia('(max-width: 900px)');
 let scrollPending = false;
 function updateScrollUI() {
   const max = document.documentElement.scrollHeight - innerHeight;
@@ -149,7 +150,8 @@ function updateScrollUI() {
   header?.classList.toggle('scrolled', scrollY > 14);
   // The hero has its own navigation; the compact header takes over once it scrolls away.
   const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight - 120 : 0;
-  const headerVisible = scrollY > heroBottom;
+  // On phones the compact header is the only navigation, so it is always shown there.
+  const headerVisible = scrollY > heroBottom || compactLayout.matches;
   header?.classList.toggle('is-visible', headerVisible);
   // While it is parked off-screen, the compact header (and its menu button) stays out of the tab order.
   if (header && heroSection) header.inert = !headerVisible && !document.body.classList.contains('menu-open');
