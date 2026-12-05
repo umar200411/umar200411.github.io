@@ -55,10 +55,10 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
   <link rel="preload" as="image" type="image/avif" imagesrcset="assets/character-still-480.avif 480w, assets/character-still-800.avif 800w, assets/character-still-1200.avif 1200w, assets/character-still-1672.avif 1672w" imagesizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)" fetchpriority="high">
-  <link rel="stylesheet" href="site.css?v=20261206-3">
-  <link rel="stylesheet" href="depot.css?v=20261206-3">
-  <link rel="stylesheet" href="refresh.css?v=20261206-3">
-  <link rel="stylesheet" href="lab.css?v=20261206-3">
+  <link rel="stylesheet" href="site.css?v=20261206-6">
+  <link rel="stylesheet" href="depot.css?v=20261206-6">
+  <link rel="stylesheet" href="refresh.css?v=20261206-6">
+  <link rel="stylesheet" href="lab.css?v=20261206-6">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -111,22 +111,26 @@
     ]
   }
   </script>
-  <!-- Google tag (gtag.js): queued now, the library itself loads once the page has finished loading -->
+  <!-- Google tag (gtag.js). The page view is queued straight away; the 180 KB library loads on the
+       visitor's first scroll, tap or key press, or 5 seconds after the page has loaded, whichever
+       comes first, so it never competes with the first paint. It loads once per page. -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-L5WYYVWS3K');
     (function () {
-      var loaded = false;
+      var loaded = false, events = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
       function loadTag() {
         if (loaded) return; loaded = true;
+        events.forEach(function (name) { window.removeEventListener(name, loadTag, true); });
         var s = document.createElement('script');
         s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-L5WYYVWS3K';
         document.head.appendChild(s);
       }
-      function schedule() { ('requestIdleCallback' in window) ? requestIdleCallback(loadTag, { timeout: 3000 }) : setTimeout(loadTag, 1500); }
-      if (document.readyState === 'complete') schedule(); else window.addEventListener('load', schedule, { once: true });
+      events.forEach(function (name) { window.addEventListener(name, loadTag, { capture: true, passive: true, once: true }); });
+      function later() { setTimeout(loadTag, 5000); }
+      if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
     })();
   </script>
 </head>
@@ -773,17 +777,13 @@
       <div class="footer-base"><p>© <span id="year">2026</span> UMAR SAEED QURESHI</p><button class="lab-palette-hint" type="button" data-palette-open hidden>Jump anywhere <kbd>Ctrl K</kbd></button><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div>
     </div>
   </footer>
-  <script src="script.js?v=20261206-3" defer></script>
-  <script src="depot-content.js?v=20261206-3" defer></script>
-  <script src="depot.js?v=20261206-3" defer></script>
-  <script src="cursor-scrub-video.js?v=20261206-3" defer></script>
-  <script src="effects.js?v=20261206-3" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="animations.js?v=20261206-3" defer></script>
-  <script src="lab.js?v=20261206-3" defer></script>
+  <script src="script.js?v=20261206-6" defer></script>
+  <script src="depot-content.js?v=20261206-6" defer></script>
+  <script src="depot.js?v=20261206-6" defer></script>
+  <script src="cursor-scrub-video.js?v=20261206-6" defer></script>
+  <script src="effects.js?v=20261206-6" defer></script>
+  <script src="motion-loader.js?v=20261206-6" defer></script>
+  <script src="lab.js?v=20261206-6" defer></script>
 </body>
 
 </html>

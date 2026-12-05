@@ -70,7 +70,8 @@
 
   /* ---------- 5. Depot containers: staggered drop-in ---------- */
   const pile = document.querySelector('.depot-container-pile');
-  if (pile) {
+  // The layer loads after the page, so only boxes still below the fold get the drop-in.
+  if (pile && pile.getBoundingClientRect().top > innerHeight) {
     // Only the visual box moves; the measured containers and click targets stay put.
     gsap.from(pile.querySelectorAll('.depot-box'), {
       y: -26, duration: 0.7, stagger: 0.06, clearProps: 'transform',

@@ -655,7 +655,7 @@ test('one scroll-progress bar, unique view-transition names, GA requested once',
   gaRequests=0;
   await page.goto('/');
   await page.waitForLoadState('load');
-  await expect.poll(()=>gaRequests,{timeout:6000}).toBe(1);
+  await expect.poll(()=>gaRequests,{timeout:9000}).toBe(1); // GA loads 5s after load (or on first interaction)
   await page.waitForTimeout(1500);
   expect(gaRequests).toBe(1);
   expect(await page.evaluate(()=>document.querySelectorAll('script[src*="googletagmanager"]').length)).toBe(1);

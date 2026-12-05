@@ -147,7 +147,9 @@ body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-event
   .depot-intro > h1, .depot-intro > .depot-intro-copy { animation: none; }
   .depot-intro h1 .w { animation: lab-word .9s var(--depot-ease, ease) calc(.05s + var(--i, 0) * .06s) both; }
 }
-@keyframes lab-word { from { transform: translateY(.28em); filter: blur(8px); } }
+/* Transform only: animating a blur on large headline text repaints it every frame and was the
+   single biggest start-up cost on phones. */
+@keyframes lab-word { from { transform: translateY(.28em); } }
 
 /* ---------- Section reveals: staggered fade-up, slightly blurred to sharp ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -281,3 +283,24 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
    later definition replaces the earlier keyframes). The workspace and bar simply appear. */
 @keyframes depot-rise { from { transform: translateY(18px); } }
 @keyframes depot-fade { from { opacity: 1; } }
+
+/* ---------- Phones and tablets: lay out off-screen sections only when they come near ---------- */
+/* The browser skips style, layout and paint for whole sections until they approach the viewport,
+   which removes most of the start-up work on a long page. (Desktop keeps full layout because the
+   scroll-linked GSAP lines measure section positions there.) */
+@supports (content-visibility: auto) {
+  @media (max-width: 900px), (hover: none), (pointer: coarse) {
+    .portfolio-details > section, .site-footer,
+    .case-main > .case-section, .case-main > .case-closing, .case-main > .next-project,
+    .pulse-case-main > .pulse-section, .pulse-case-main > .pulse-status-section, .pulse-case-main > .pulse-cta, .pulse-case-main > .next-project {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 1100px;
+    }
+  }
+}
+
+/* Phones and tablets: the headline is painted once, already in place (no word slide, no sweep).
+   On these devices the start-up animation of large gradient text cost more than it gave. */
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .depot-intro h1 .w, .depot-intro h1 .hero-accent .w { animation: none; }
+}
