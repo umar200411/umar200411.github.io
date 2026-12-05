@@ -13,6 +13,8 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 - `lab.css` / `lab.js` — the "precision tech lab" layer, loaded last: aurora glow, film grain, glass rims with a turning gradient border on hover, gradient sweep on accent words, decoding mono eyebrows, pointer tilt and sheen on mock-ups, depot HUD (corner brackets, status readout, scan line), press ripple, cross-page View Transitions and a Ctrl K / ⌘K command palette. All decorative: static with reduced motion, lighter on phones, off on `fx-lite` devices
 - `404.html` — custom not-found page (GitHub Pages serves it automatically; `.htaccess` points Apache at it)
 - `docs/TODO-umar.md` — every placeholder that still needs real facts
+- `home.min.css`, `case.min.css`, `base.min.css` — what the pages actually load: one minified stylesheet per page type, built from the CSS files above. **After editing any `.css` file, run `npm run build:css`** (the test suite fails if a bundle is out of date)
+- Scroll-driven motion (end of `lab.css`): the hero lifts away, project mock-ups drift and closing headlines grow in, all driven by CSS scroll timelines on the compositor, so they cost no JavaScript
 - `motion-loader.js` — loads GSAP, Lenis and `animations.js` after the page has loaded, and only on desktops with a mouse (not on phones, with reduced motion, or on low-power devices). Phones keep the CSS animations and native scrolling
 - Speed notes: Google Analytics loads on the first scroll/tap/key press or 5 seconds after load; on phones, below-the-fold sections use `content-visibility: auto` and the hero headline is painted without animation
 - `script.js` — sticky header, mobile menu, reveal animations, galleries, copy-email interaction

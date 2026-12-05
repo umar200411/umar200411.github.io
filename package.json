@@ -6,10 +6,12 @@
     "test": "playwright test",
     "test:depot": "playwright test",
     "test:all-browsers": "ALL_BROWSERS=1 playwright test",
-    "og-cards": "node tools/generate-og-cards.cjs"
+    "og-cards": "node tools/generate-og-cards.cjs",
+    "build:css": "node tools/build-css.cjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
-    "@playwright/test": "^1.56.1"
+    "@playwright/test": "^1.56.1",
+    "clean-css": "^5.3.3"
   }
 }

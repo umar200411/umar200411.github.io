@@ -681,6 +681,12 @@ test('reduced motion shows everything at once; no JavaScript still shows everyth
   await noJsContext.close();
 });
 
+test('minified CSS bundles are up to date with the source files', async () => {
+  const fs=require('node:fs');
+  const {build}=require('../../tools/build-css.cjs');
+  for(const [name,css] of Object.entries(build())) expect(fs.readFileSync(path.join(__dirname,'../..',name),'utf8'),`${name}: run npm run build:css`).toBe(css);
+});
+
 test('brief preview mirrors the form as plain text, copies, and is never stored or sent', async ({page}) => {
   const requests=[];
   page.on('request',r=>requests.push(r.url()+(r.postData()||'')));

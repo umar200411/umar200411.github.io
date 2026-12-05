@@ -139,11 +139,13 @@ document.addEventListener('click', event => {
   if (menu?.classList.contains('open') && !event.target.closest('.site-header')) closeMenu();
 });
 
+const cssScrollProgress = !reduceMotion.matches && Boolean(window.CSS?.supports?.('animation-timeline: scroll()'));
 let scrollPending = false;
 function updateScrollUI() {
   const max = document.documentElement.scrollHeight - innerHeight;
   const fraction = max > 0 ? Math.min(1, scrollY / max) : 0;
-  if (progress) progress.style.transform = `scaleX(${fraction})`;
+  // Browsers with CSS scroll timelines drive the bar themselves (see lab.css).
+  if (progress && !cssScrollProgress) progress.style.transform = `scaleX(${fraction})`;
   header?.classList.toggle('scrolled', scrollY > 14);
   // The hero has its own navigation; the compact header takes over once it scrolls away.
   const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight - 120 : 0;

@@ -304,3 +304,42 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
 @media (max-width: 900px), (hover: none), (pointer: coarse) {
   .depot-intro h1 .w, .depot-intro h1 .hero-accent .w { animation: none; }
 }
+
+/* ---------- 10. Scroll-driven motion ---------- */
+/* Tied to the scroll position by the browser itself (CSS scroll timelines), so it runs on the
+   compositor: no JavaScript, no scroll listeners, smooth on phones. Only transform-type
+   properties (translate/scale) and opacity move. Browsers without scroll timelines skip it. */
+@supports (animation-timeline: view()) {
+  /* These wrappers clip with overflow: hidden, which also makes each one a scroll container, and a
+     view() timeline follows its nearest scroll container. overflow: clip clips identically
+     without being one, so the timelines follow the page. */
+  :is(.project-card, .project-art, .project-media, .contact-section, .case-hero, .case-closing, .next-project-link, .pulse-hero, .pulse-hero-visual, .pulse-cta) { overflow: clip; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The progress line is driven by the scroll position directly. */
+    .scroll-progress span { animation: lab-progress linear both; animation-timeline: scroll(root block); }
+
+    /* Leaving the hero: the intro lifts away faster than the depot (a little depth). */
+    .depot-intro { animation: lab-hero-lift linear both; animation-timeline: scroll(root block); animation-range: 0 90vh; }
+    .depot-workspace { animation: lab-hero-sink linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
+
+    /* Project mock-ups drift gently through their cards as they pass. */
+    :is(.project-phone, .browser-preview, .pulse-project-art--compact img, .case-browser-frame, .case-phone-frame img, .pulse-hero-visual .concept-phone) {
+      animation: lab-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    /* Big closing headlines grow into place. */
+    :is(#contact-title, .next-project-link strong, .case-closing h2, .pulse-cta h2) {
+      transform-origin: left bottom;
+      animation: lab-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes lab-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lab-hero-lift { to { translate: 0 -70px; opacity: .45; } }
+@keyframes lab-hero-sink { to { translate: 0 -26px; } }
+@keyframes lab-drift { from { translate: 0 34px; } to { translate: 0 -34px; } }
+@keyframes lab-settle { from { scale: .9; opacity: .35; } to { scale: 1; opacity: 1; } }
