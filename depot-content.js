@@ -2,26 +2,29 @@ window.umarDepotContent = {
   intro: {
     kicker:'01 / HELLO', title:"Hi, I'm Umar.",
     role:'Flutter & Web Developer',
-    paragraphs:['I build Flutter apps and websites.',"Right now I'm building Pulse, an all-in-one app for students. My salon booking app, Beautify, is live on Google Play."],
+    paragraphs:['I build Flutter apps and fast websites for small businesses.',"My salon booking app, Beautify, is live on Google Play. Right now I'm building Pulse, an all-in-one app for students."],
     links:[['View my work ↗','#work','work'],['Full project details ↓','#work'],["Let's talk ↗",'mailto:umar@umarsaeedqureshi.com']]
   },
   work: {
     kicker:'02 / SELECTED WORK', title:'The work.',
     featured:{
-      title:'Pulse', eyebrow:'FLUTTER / STUDENT PRODUCTIVITY', status:'IN DEVELOPMENT',
-      copy:'Classes, tasks, routines and study sessions in one app for students. Still being built.',
-      link:['View case study ↗','/projects/pulse/?from=depot']
+      title:'Beautify', eyebrow:'FLUTTER / SALON BOOKING', status:'LIVE ON GOOGLE PLAY',
+      copy:'Customers find a salon nearby, compare services and book a time. Salons manage their services and bookings. Built and published on my own.',
+      image:'assets/projects/beautify/get-started-280.webp', imageWidth:280, imageHeight:606,
+      imageAlt:'Beautify sign-up screen where people choose a customer or a salon account.', badge:'APP SCREEN',
+      link:['View case study ↗','/projects/beautify/'],
+      extra:['Google Play ↗','https://play.google.com/store/apps/details?id=com.umar.beautify']
     },
     entries:[
-      ['Beautify','A salon booking app I built on my own and published on Google Play. Find a salon nearby, browse its services and book a time.',['Google Play','https://play.google.com/store/apps/details?id=com.umar.beautify'],['Case study','/projects/beautify/']],
-      ['Magnet Masala','An online store for a Pakistani spice brand. Browse, fill a basket and send the order over WhatsApp.',['Live website','https://magnetmasala.com/'],['Case study','/projects/magnet-masala/']]
+      ['Magnet Masala','An online store for a Pakistani spice brand. Browse, fill a basket, and the order goes out as a WhatsApp message.',['Live website','https://magnetmasala.com/'],['Case study','/projects/magnet-masala/']],
+      ['Pulse · in development','One app for a student\'s day: classes, tasks, study sessions and routines. Concept and progress so far.',['Read the concept','/projects/pulse/?from=depot']]
     ],
     links:[['Full project details ↓','#work'],["Let's talk ↗",'mailto:umar@umarsaeedqureshi.com?subject=Project%20inquiry']]
   },
   about: {
     kicker:'03 / ABOUT ME', title:'A little about me.',
     paragraphs:[
-      'I like apps that make people say “wow”, and keep working long after the wow wears off.',
+      'I build the parts of an app people actually touch: sign-in, booking, maps, and the screens that explain what went wrong.',
       "I'm a Flutter developer from Pakistan. Most of my time goes into building app screens and connecting them to Firebase and APIs, with maps, notifications and sign-in along the way.",
       'My background mixes computer science, business and information systems, so I think about what the product needs, not just the code.'
     ],

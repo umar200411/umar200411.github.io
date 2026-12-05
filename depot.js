@@ -120,10 +120,12 @@
       const feature = make('article','depot-content-featured-project');
       const art = make('div','depot-pulse-placeholder');
       const drawing = make('img');
-      drawing.src = 'assets/illustrations/pulse-today.svg';
-      drawing.width = 300; drawing.height = 620;
-      drawing.alt = 'Concept illustration of the Pulse dashboard, not a screenshot.';
-      art.append(drawing,make('span','','CONCEPT'));
+      drawing.src = data.featured.image;
+      drawing.width = data.featured.imageWidth; drawing.height = data.featured.imageHeight;
+      drawing.alt = data.featured.imageAlt || '';
+      drawing.decoding = 'async';
+      art.append(drawing);
+      if (data.featured.badge) art.append(make('span','',data.featured.badge));
       const copy = make('div','depot-pulse-feature-copy');
       copy.append(make('span','depot-card-kicker',data.featured.eyebrow));
       const status = make('span','depot-pulse-status',data.featured.status);
@@ -132,6 +134,7 @@
       const link = makeLink(data.featured.link);
       link.className='depot-pulse-case-link';
       copy.append(name,status,description,link);
+      if (data.featured.extra) { const extra = makeLink(data.featured.extra); extra.className='depot-pulse-extra-link'; copy.append(extra); }
       feature.append(art,copy);
       dockContent.append(feature);
     }

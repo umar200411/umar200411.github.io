@@ -93,15 +93,15 @@ test('original project filters, galleries, and State Lab remain interactive', as
   await expect(page.locator('[data-state-title]')).toContainText('Could not complete booking');
 });
 
-test('Pulse is the first Work-container project and links to its case study', async ({page}) => {
+test('Beautify leads the Work container; Pulse links back to the container', async ({page}) => {
   await loaded(page);
   await getTrigger(page,'work').click();
-  await expect(page.locator('.depot-pulse-name')).toHaveText('Pulse');
-  await expect(page.locator('.depot-content-featured-project')).toContainText('IN DEVELOPMENT');
-  await expect(page.locator('.depot-content-featured-project a[href="/projects/pulse/?from=depot"]')).toHaveText('View case study ↗');
+  await expect(page.locator('.depot-pulse-name')).toHaveText('Beautify');
+  await expect(page.locator('.depot-content-featured-project')).toContainText('LIVE ON GOOGLE PLAY');
+  await expect(page.locator('.depot-content-featured-project a[href="/projects/beautify/"]')).toHaveText('View case study ↗');
   const projectNames=await page.locator('.depot-content-entry > strong').allTextContents();
-  expect(projectNames).toEqual(['Beautify','Magnet Masala']);
-  await page.locator('.depot-content-featured-project a[href="/projects/pulse/?from=depot"]').click();
+  expect(projectNames).toEqual(['Magnet Masala','Pulse · in development']);
+  await page.locator('.depot-content-entry a[href="/projects/pulse/?from=depot"]').click();
   await expect(page).toHaveURL(/\/projects\/pulse\/\?from=depot$/);
   await expect(page.locator('[data-pulse-back]').first()).toHaveAttribute('href','/?depot=work#top');
   await page.locator('[data-pulse-back]').first().click();
@@ -109,17 +109,21 @@ test('Pulse is the first Work-container project and links to its case study', as
   await expect(getContainer(page,'work')).toHaveClass(/is-open/);
 });
 
-test('Pulse featured project filters and opens the single detailed case study route', async ({page}) => {
+test('projects run Beautify, Magnet Masala, Pulse; Pulse is a compact concept card', async ({page}) => {
   await loaded(page);
   await page.locator('#work').scrollIntoViewIfNeeded();
   const pulse=page.locator('.project-card--pulse');
-  await expect(page.locator('.project-card').first()).toHaveClass(/project-card--pulse/);
-  await page.getByRole('button',{name:'Productivity'}).click();
+  const order=await page.locator('.projects-list > .project-card').evaluateAll(cards=>cards.map(card=>card.querySelector('h3').innerText.replace(/[✳\s]+/g,' ').trim()));
+  expect(order).toEqual(['Beautify','Magnet Masala','Pulse']);
+  await expect(pulse).toHaveClass(/project-card--compact/);
+  await expect(pulse).toContainText('IN DEVELOPMENT');
+  await expect(pulse).toContainText('NOT A SCREENSHOT');
+  await expect(pulse).not.toContainText(/coming soon/i);
+  await page.getByRole('button',{name:'Mobile apps'}).click();
   await expect(pulse).toBeVisible();
-  await expect(page.locator('.project-card--beautify')).toBeHidden();
-  await page.getByRole('button',{name:'Flutter',exact:true}).click();
-  await expect(pulse).toBeVisible();
-  await pulse.getByRole('link',{name:/View Case Study/}).click();
+  await expect(page.locator('.project-card--magnet')).toBeHidden();
+  await page.getByRole('button',{name:'All work'}).click();
+  await pulse.getByRole('link',{name:/Read the concept/}).click();
   await expect(page).toHaveURL(/\/projects\/pulse\/$/);
   await expect(page.getByRole('heading',{name:/Pulse.*Productivity that feels alive/})).toBeVisible();
   await expect(page.locator('.pulse-feature-card')).toHaveCount(10);
@@ -511,11 +515,12 @@ test('theme toggle switches between light and dark and remembers the choice', as
   await lightDevice.close();
 });
 
-test('brief offers email and WhatsApp, and quote links pre-select the project type', async ({page}) => {
+test('brief offers email and WhatsApp with the chosen project type', async ({page}) => {
   await loaded(page);
   await page.locator('#services').scrollIntoViewIfNeeded();
-  await page.locator('.service-quote[data-brief-type="Responsive website"]').click();
-  await expect(page.locator('#project-brief select[name="type"]')).toHaveValue('Responsive website');
+  await expect(page.locator('#services a[href="#project-brief"]')).toHaveCount(1);
+  await expect(page.locator('.service-quote')).toHaveCount(0);
+  await page.locator('#project-brief select[name="type"]').selectOption('Responsive website');
   await page.locator('#project-brief input[name="name"]').fill('Sara');
   await page.locator('#project-brief textarea[name="message"]').fill('A booking site for my studio.');
     await page.context().route('https://wa.me/**', route => route.fulfill({status:200,contentType:'text/html',body:'<p>WhatsApp</p>'}));
@@ -529,7 +534,7 @@ test('brief offers email and WhatsApp, and quote links pre-select the project ty
   expect(message).toContain('Project type: Responsive website');
   expect(message).toContain('A booking site for my studio.');
   await popup.close();
-  await expect(page.locator('#faq .faq-item')).toHaveCount(6);
+  await expect(page.locator('#faq .faq-item')).toHaveCount(4);
 });
 
 test('motion layer loads and leaves every section fully visible', async ({page}) => {
@@ -541,7 +546,8 @@ test('motion layer loads and leaves every section fully visible', async ({page})
   await page.evaluate(async()=>{ for(let y=0;y<document.documentElement.scrollHeight;y+=400){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } });
   await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll('[data-reveal]')].filter(el=>!el.hidden&&Number(getComputedStyle(el).opacity)<.99).length)).toBe(0);
   await expect(page.locator('.release-window')).toContainText('ready to ship_');
-  await expect(page.locator('.stat-number').first()).toHaveText('01');
+  await expect(page.locator('.hero-path')).toHaveCount(2);
+  await expect(page.locator('.depot-intro [data-count], .stat-number')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

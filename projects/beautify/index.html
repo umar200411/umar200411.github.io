@@ -86,7 +86,7 @@
         <div data-reveal class="case-hero-copy reveal">
           <a class="case-back" href="/#work">← Back to projects</a>
           <span class="section-kicker"><span class="kicker-dot"></span> PROJECT 001 / FLUTTER MOBILE APPLICATION</span>
-          <h1 id="case-title">Beautify <span>Finding a salon and booking a time, in one app.</span></h1>
+          <h1 id="case-title" data-vt-title>Beautify <span>Finding a salon and booking a time, in one app.</span></h1>
           <p>An Android app I built and published on my own. Customers use it to find salons nearby, compare services and book appointments. Salons use it to manage their services and bookings.</p>
           <div class="case-tags"><span>Flutter</span><span>Dart</span><span>Firebase</span><span>Google Maps</span><span>GetX</span></div>
           <div class="case-actions"><a class="button button-lime magnetic" href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">View on Google Play <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
@@ -102,6 +102,13 @@
       <div class="container case-two-column">
         <div><span class="section-kicker"><span class="kicker-dot"></span> OVERVIEW</span><h2 id="overview-title">One app, two sides.</h2></div>
         <div class="case-prose"><p>Customers open Beautify to find salons nearby, see what they offer and book a time. Salons set up a profile, list their services and prices, and keep track of their bookings.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="problem-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> THE PROBLEM</span><h2 id="problem-title">Booking shouldn't need three phone calls.</h2></div>
+        <div class="case-prose"><p>Customers want to see what a salon offers, what it costs and when it's free, then book without phoning around. Salons need one place to list their services and prices and keep track of who's coming in.</p><p>Beautify is built for both sides at once: one app, two kinds of account.</p><!-- TODO(umar): add a sentence on why you built it (a real salon you know? a gap you noticed?). Only if it's true. --></div>
       </div>
     </section>
 
@@ -121,6 +128,18 @@
       <div class="container case-two-column">
         <div><span class="section-kicker"><span class="kicker-dot"></span> MY ROLE</span><h2 id="role-title">I built it on my own.</h2></div>
         <div class="case-prose"><p>I built and published Beautify on my own. It's made with Flutter and Dart, uses Firebase for sign-in, data and push notifications, Google Maps to find salons nearby, and GetX for state management.</p><p>That covered everything from navigation and sign-in to the booking flow, location-based search and the salon side of the app. It also has Google sign-in, appointment reminders and calendar support.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="challenges-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> KEY CHALLENGES &amp; DECISIONS</span><h2 id="challenges-title">The tricky parts.</h2><p>What made this harder than it looks, and what I decided.</p></div>
+        <div class="case-challenges">
+          <article><span>01</span><h3>Two sides, one app</h3><p class="case-challenge"><b>Challenge</b> Customers and salons need different screens, data and permissions, but it had to stay one app on the Play Store.</p><p class="case-decision"><b>Decision</b> People choose "user" or "salon business" when they register, and the app opens the matching set of screens. Salons get their own tools to set up services with a category, details and prices.</p></article>
+          <article><span>02</span><h3>Finding salons nearby</h3><p class="case-challenge"><b>Challenge</b> A list of every salon is useless if most of them are on the other side of the city.</p><p class="case-decision"><b>Decision</b> Google Maps and the phone's location drive discovery, so customers start from what's close to them.</p></article>
+          <article><span>03</span><h3>Keeping both sides in sync</h3><p class="case-challenge"><b>Challenge</b> A booking made by a customer has to show up for the salon, with a confirmation and a reminder.</p><p class="case-decision"><b>Decision</b> Firebase Authentication for sign-in, Cloud Firestore as the shared data, Firebase Cloud Messaging for notifications, and GetX to keep the customer and salon screens up to date.</p></article>
+          <!-- TODO(umar): if you handled double-booking (two people picking the same slot) or wrote Firestore security rules so salons only see their own bookings, add a card here describing exactly what you did. -->
+        </div>
       </div>
     </section>
 
@@ -147,13 +166,26 @@
       </div>
     </section>
 
-    <section class="case-section case-section--tint" aria-labelledby="delivery-title">
+    <section class="case-section" aria-labelledby="results-title">
       <div class="container case-two-column">
-        <div><span class="section-kicker"><span class="kicker-dot"></span> RELEASE</span><h2 id="delivery-title">Published on Google Play.</h2></div>
-        <div class="case-prose"><p>Beautify is live on Google Play as <code>com.umar.beautify</code>, published under my name.</p><a class="button button-dark magnetic" href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">Open the Google Play listing <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+        <div><span class="section-kicker"><span class="kicker-dot"></span> RESULTS</span><h2 id="results-title">Live on Google Play.</h2></div>
+        <div class="case-prose">
+          <ul class="case-results"><li><strong>Published</strong><span>On Google Play under my own developer name</span></li><li><strong>2 sides</strong><span>Customer and salon flows in one app</span></li><li><strong>Solo</strong><span>Designed, built and released on my own</span></li></ul>
+          <!-- TODO(umar): add real numbers from the Play Console: installs, rating, number of salons or bookings. Example: <li><strong>___ installs</strong><span>…</span></li>. Leave out anything you can't back up. -->
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="code-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> CODE</span><h2 id="code-title">Read the code.</h2></div>
+        <div class="case-prose"><p>My public projects and commits are on GitHub.</p><!-- TODO(umar): link the beautify repository or a short code sample (for example the booking or basket logic) here, e.g. <a href="https://github.com/umar200411/REPO">…</a>. If the repo is private, say "Code sample available on request". --><a class="button button-dark" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">My GitHub <span class="button-arrow" aria-hidden="true">↗</span></a></div>
       </div>
     </section>
     <section class="case-closing"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> HAVE A PRODUCT IDEA?</span><h2>Let's build<br><em>yours.</em></h2><a class="button button-lime magnetic" href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+    <nav class="next-project container" aria-label="Next project">
+      <a class="next-project-link" href="/projects/magnet-masala/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title>Magnet Masala</strong><small>An online store for a Pakistani spice brand</small></a>
+    </nav>
   </main>
   <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="umar, portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
   <script src="../../script.js?v=20261205-1" defer></script>

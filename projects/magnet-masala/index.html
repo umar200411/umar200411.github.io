@@ -84,7 +84,7 @@
         <div data-reveal class="case-hero-copy reveal">
           <a class="case-back" href="/#work">← Back to projects</a>
           <span class="section-kicker"><span class="kicker-dot"></span> PROJECT 002 / RESPONSIVE E-COMMERCE WEBSITE</span>
-          <h1 id="case-title">Magnet Masala <span>An online store for a Pakistani spice brand.</span></h1>
+          <h1 id="case-title" data-vt-title>Magnet Masala <span>An online store for a Pakistani spice brand.</span></h1>
           <p>Shoppers browse the spices, choose a pack size, fill a basket and send the order over WhatsApp, on a phone or a laptop.</p>
           <div class="case-tags"><span>Responsive Web</span><span>E-commerce</span><span>Product Catalog</span><span>WhatsApp Ordering</span></div>
           <div class="case-actions"><a class="button button-lime magnetic" href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Visit Live Website <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
@@ -100,6 +100,13 @@
       <div class="container case-two-column">
         <div><span class="section-kicker"><span class="kicker-dot"></span> OVERVIEW</span><h2 id="overview-title">A clear path from browsing to ordering.</h2></div>
         <div class="case-prose"><p>The store sells recipe blends, everyday spices, quick seasonings and bundles. Customers browse the catalog, open a product, pick a pack size and add it to their basket.</p><p>Checkout happens on WhatsApp: the site writes the order message, and delivery details and confirmation are sorted out in the chat. There's no card payment on the site.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="problem-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> THE PROBLEM</span><h2 id="problem-title">Selling online without a card checkout.</h2></div>
+        <div class="case-prose"><p>The brand wanted people to browse its spices and order online, but orders and delivery are confirmed by chat, not paid for on the site.</p><p>So the store had to feel like a proper shop right up to the basket, then hand over a clean, complete order on WhatsApp instead of a payment page.</p><!-- TODO(umar): add who the client is and how they took orders before, if you can share it. --></div>
       </div>
     </section>
 
@@ -128,6 +135,18 @@
       </div>
     </section>
 
+    <section class="case-section case-section--tint" aria-labelledby="challenges-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> KEY CHALLENGES &amp; DECISIONS</span><h2 id="challenges-title">The tricky parts.</h2><p>What made this harder than it looks, and what I decided.</p></div>
+        <div class="case-challenges">
+          <article><span>01</span><h3>Ordering without a payment gateway</h3><p class="case-challenge"><b>Challenge</b> Customers expect a checkout. Without one, a "message us" button loses the order details.</p><p class="case-decision"><b>Decision</b> The basket becomes a ready-made WhatsApp order message, so the shop gets the order in one go and confirms delivery in the chat.</p></article>
+          <article><span>02</span><h3>Pack sizes per product</h3><p class="case-challenge"><b>Challenge</b> The same spice comes in different pack sizes, and not every product has every size.</p><p class="case-decision"><b>Decision</b> Each product shows the pack sizes it actually comes in, so shoppers pick one before it goes in the basket.</p></article>
+          <article><span>03</span><h3>A big catalogue on a small screen</h3><p class="case-challenge"><b>Challenge</b> Recipe blends, everyday spices, seasonings and bundles are a lot to scan on a phone.</p><p class="case-decision"><b>Decision</b> Categories, search and a basket drawer that work the same on phones and desktops.</p></article>
+          <!-- TODO(umar): replace or extend these with the decisions you actually made in code (framework, how the cart is stored, how the WhatsApp message is built). -->
+        </div>
+      </div>
+    </section>
+
     <section class="case-section case-section--dark" aria-labelledby="responsive-title">
       <div class="container">
         <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> ON EVERY SCREEN</span><h2 id="responsive-title">Built for phones and desktops.</h2><p>The catalog and the basket on desktop.</p></div>
@@ -145,13 +164,26 @@
       </div>
     </section>
 
-    <section class="case-section case-section--tint" aria-labelledby="delivery-title">
+    <section class="case-section" aria-labelledby="results-title">
       <div class="container case-two-column">
-        <div><span class="section-kicker"><span class="kicker-dot"></span> OUTCOME</span><h2 id="delivery-title">Live at magnetmasala.com.</h2></div>
-        <div class="case-prose"><p>Anyone can visit the store, browse the catalog and send an order on WhatsApp.</p><a class="button button-dark magnetic" href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Open Magnet Masala <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+        <div><span class="section-kicker"><span class="kicker-dot"></span> RESULTS</span><h2 id="results-title">Live at magnetmasala.com.</h2></div>
+        <div class="case-prose">
+          <ul class="case-results"><li><strong>Live</strong><span>At magnetmasala.com</span></li><li><strong>5 steps</strong><span>From the homepage to a sent order</span></li><li><strong>Any screen</strong><span>Phones, tablets and desktops</span></li></ul>
+          <!-- TODO(umar): add real outcomes if the client agrees: orders per week, visits, or a quote from the owner. -->
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="code-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> CODE</span><h2 id="code-title">Read the code.</h2></div>
+        <div class="case-prose"><p>My public projects and commits are on GitHub.</p><!-- TODO(umar): link the magnet-masala repository or a short code sample (for example the booking or basket logic) here, e.g. <a href="https://github.com/umar200411/REPO">…</a>. If the repo is private, say "Code sample available on request". --><a class="button button-dark" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">My GitHub <span class="button-arrow" aria-hidden="true">↗</span></a></div>
       </div>
     </section>
     <section class="case-closing case-closing--magnet"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> NEED A WEBSITE?</span><h2>Let's build something<br>that works as well as it <em>looks.</em></h2><a class="button button-lime magnetic" href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+    <nav class="next-project container" aria-label="Next project">
+      <a class="next-project-link" href="/projects/pulse/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title>Pulse</strong><small>An all-in-one app for students, in development</small></a>
+    </nav>
   </main>
   <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="umar, portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
   <script src="../../script.js?v=20261205-1" defer></script>

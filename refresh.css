@@ -329,3 +329,95 @@
 .case-phone-frame img { box-sizing: content-box; width: calc(100% - 20px); height: auto; object-fit: contain; object-position: center top; background: linear-gradient(#fff, #fff) content-box, linear-gradient(145deg, #23283a, #0a0c14) border-box; }
 /* The stage clips its contents instead of becoming a hidden scroll area that focus could shift. */
 .depot-stage, .depot-workspace { overflow: clip; }
+
+/* ==========================================================================
+   December 2026 content components
+   ========================================================================== */
+
+/* Hero: two clear paths, one for hiring managers and one for clients. */
+.hero-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 560px; margin-top: 28px; }
+.hero-path { position: relative; display: flex; min-height: 84px; flex-direction: column; justify-content: center; gap: 6px; padding: 16px 20px; border: 1px solid var(--line-strong); border-radius: 18px; color: var(--text); background: var(--surface); text-decoration: none; transition: border-color .25s ease, background-color .25s ease, transform .25s var(--ease); }
+.hero-path:hover { border-color: color-mix(in srgb, var(--lime) 55%, transparent); transform: translateY(-2px); }
+.hero-path-label { color: var(--muted); font: 500 12px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.hero-path strong { font: 600 clamp(16px, 1.5vw, 19px)/1.2 var(--display); letter-spacing: -.02em; }
+.hero-path strong span { display: inline-block; transition: transform .25s var(--ease); }
+.hero-path:hover strong span { transform: translateX(4px); }
+.hero-path--client { border-color: transparent; color: var(--on-lime); background: var(--lime-fill); box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--lime-fill) 70%, transparent); }
+.hero-path--client .hero-path-label { color: color-mix(in srgb, var(--on-lime) 72%, transparent); }
+.hero-path--client:hover { border-color: transparent; background: var(--lime-fill-hover); }
+.hero-path:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.depot-intro .depot-intro-actions { margin-top: 16px; }
+@media (max-width: 380px) { .hero-paths { grid-template-columns: 1fr; } }
+
+/* Projects: Beautify leads; Pulse is a compact, clearly-labelled concept card. */
+.project-card--compact { min-height: 0 !important; }
+.project-card--compact .project-main h3 { font-size: clamp(2.4rem, 4.6vw, 3.6rem); }
+.project-card--compact .project-copy { gap: 18px; }
+.pulse-project-art--compact { display: grid; min-height: 0; margin: 0; padding: clamp(24px, 4vw, 40px); place-items: center; gap: 14px; }
+.pulse-project-art--compact img { width: clamp(150px, 26vw, 200px); height: auto; border: 1px solid rgba(255,255,255,.16); border-radius: 26px; box-shadow: 0 30px 60px -24px rgba(0,0,0,.7); transform: rotate(3deg); }
+.pulse-project-art--compact .project-art-caption { position: static; }
+@media (min-width: 1101px) { .project-card--compact { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+
+/* Process: the working principles sit under the four steps. */
+.process-principles { display: grid; gap: 12px; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; list-style: none; }
+.process-principles li { position: relative; padding: 18px 20px 18px 56px; border: 1px solid var(--line); border-radius: 16px; color: var(--muted); background: var(--surface); }
+.process-principles span { position: absolute; top: 19px; left: 20px; color: var(--lime); font: 500 12px/1.4 var(--mono); }
+:root[data-theme="light"] .process-principles span { color: #4d7c0f; }
+.process-principles strong { display: block; margin-bottom: 4px; color: var(--text); font: 600 17px/1.3 var(--display); letter-spacing: -.01em; }
+@media (min-width: 900px) { .process-principles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* About: "Right now" replaces the separate Currently section. */
+.about-now { padding: 20px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.about-now-label { display: block; margin-bottom: 10px; color: var(--muted); font: 500 12px/1.4 var(--mono); letter-spacing: .1em; }
+.about-now ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--muted); }
+.about-now strong { color: var(--text); }
+.about-now a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.about-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 0; }
+.about-stats div { padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+.about-stats dt { color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .08em; }
+.about-stats dd { margin: 6px 0 0; font: 700 32px/1 var(--display); letter-spacing: -.03em; }
+
+/* Experience: title, dates and what I built. Empty slots stay hidden. */
+.experience-copy .experience-role { color: var(--text); font: 600 18px/1.3 var(--display); }
+.experience-copy .experience-dates { margin-top: -8px; color: var(--muted); font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.experience-dates:empty, .experience-points:empty { display: none; }
+.experience-points { display: grid; gap: 8px; margin: 0; padding-left: 18px; color: var(--muted); }
+.experience-points li::marker { color: var(--lime); }
+.experience-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(24px, 3vw, 36px); padding: 20px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+.experience-cta p { margin: 0; color: var(--muted); }
+
+/* Testimonials: ready for real quotes. */
+.testimonial-grid { display: grid; gap: 16px; }
+@media (min-width: 900px) { .testimonial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.testimonial-card { margin: 0; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: 22px; background: var(--bg-raised); }
+.testimonial-card blockquote { margin: 0 0 18px; font: 500 clamp(18px, 1.8vw, 22px)/1.45 var(--display); letter-spacing: -.01em; }
+.testimonial-card figcaption { display: flex; flex-direction: column; gap: 2px; }
+.testimonial-card figcaption span { color: var(--muted); font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Depot work container: the featured project shows a real app screen. */
+.depot-pulse-placeholder img { object-position: top center; }
+.depot-pulse-extra-link { align-self: flex-start; margin-top: 4px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Case studies: challenges, results, code and the next-project link. */
+.case-challenges { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.case-challenges article { display: flex; flex-direction: column; gap: 12px; padding: 28px 26px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-raised); }
+.case-challenges article > span { color: var(--lime); font: 500 12px/1 var(--mono); }
+:root[data-theme="light"] .case-challenges article > span, :root[data-theme="light"] .case-challenge b, :root[data-theme="light"] .case-decision b { color: #3f6212; }
+.case-challenges h3 { margin: 0; font-size: 21px; letter-spacing: -.02em; line-height: 1.25; }
+.case-challenges p { margin: 0; color: var(--muted); font-size: 16px; }
+.case-challenge b, .case-decision b { display: block; margin-bottom: 4px; color: var(--lime); font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.case-decision { padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+.case-decision b { color: var(--cyan, #4de2ff); }
+:root[data-theme="light"] .case-decision b { color: #0e7490; }
+.case-results { display: grid; gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.case-results li { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.case-results strong { font: 700 clamp(22px, 2.4vw, 28px)/1 var(--display); letter-spacing: -.03em; }
+.case-results span { color: var(--muted); font-size: 15px; }
+.next-project { padding-block: clamp(40px, 6vw, 72px); }
+.next-project-link { position: relative; display: grid; gap: 8px; padding: clamp(26px, 4vw, 44px); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 28px; color: var(--text); background: var(--bg-raised); text-decoration: none; transition: border-color .3s ease, transform .3s var(--ease); }
+.next-project-link:hover { border-color: color-mix(in srgb, var(--lime) 50%, transparent); transform: translateY(-3px); }
+.next-project-label { color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .12em; }
+.next-project-link strong { font: 700 clamp(2.4rem, 7vw, 5.4rem)/.95 var(--display); letter-spacing: -.05em; }
+.next-project-link small { color: var(--muted); font-size: 16px; }
+.next-project-label span { display: inline-block; transition: transform .3s var(--ease); }
+.next-project-link:hover .next-project-label span { transform: translateX(6px); }
