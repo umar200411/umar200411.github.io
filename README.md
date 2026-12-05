@@ -8,6 +8,8 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 - `site.css` — shared design system with light and dark themes (tokens, header, sections, footer) for every page
 - `depot.css` — the interactive container-depot hero
 - `case-study.css` — Beautify, Magnet Masala, and Pulse case-study pages
+- `refresh.css` — the 2026 refresh, loaded last on every page: self-hosted fonts, larger depot containers, tighter section rhythm, fuller project cards, State Lab slots, FAQ and footer layouts. Remove its `<link>` to compare with the older styling
+- `assets/illustrations/` — drawn concept art for Pulse (labelled as illustrations, never as screenshots)
 - `script.js` — sticky header, mobile menu, reveal animations, galleries, copy-email interaction
 - `effects.js` — visual effects layer: hero starfield, contact particle field, hero/card pointer spotlights, floating back-to-top progress ring, and off-screen animation pausing. Effects scale to the device (fewer particles, 30 fps and capped pixel density on touch devices, static on low-power devices that the inline head script flags with `fx-lite`) and render a single still frame for `prefers-reduced-motion`
 - Images: pages load the `.webp` versions of the portrait and screenshots (about 83% smaller); the original `.png`/`.jpg` files stay for social-preview tags and as source files
@@ -39,7 +41,13 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 
 ## Easiest way to preview
 
-Double-click `index.html` and open it in Chrome.
+```sh
+npm ci
+npm start        # http://127.0.0.1:4173
+npm test         # Chromium; npm run test:all-browsers adds Firefox and WebKit
+```
+
+Double-clicking `index.html` also works for the homepage; the case studies need the local server.
 
 ## Recommended launch setup — Hostinger
 

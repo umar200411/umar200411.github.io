@@ -378,13 +378,17 @@
   const ring = topButton.querySelector('.fx-top-ring');
   let scrollFrame = 0;
   let footerInView = false;
+  let lastScroll = 0;
+  let scrollingUp = false;
   const updateTopButton = () => {
     scrollFrame = 0;
     const max = document.documentElement.scrollHeight - innerHeight;
     const fraction = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
     ring.style.strokeDashoffset = String(100 - fraction * 100);
         topButton.classList.toggle('is-visible', scrollY > innerHeight * .9 && !footerInView);
-    projectCta.classList.toggle('is-visible', scrollY > innerHeight * .9 && !footerInView && !contactInView);
+    // The floating button steps aside while reading down and returns on the way up.
+    if (Math.abs(scrollY - lastScroll) > 6) { scrollingUp = scrollY < lastScroll; lastScroll = scrollY; }
+    projectCta.classList.toggle('is-visible', scrollingUp && scrollY > innerHeight * .9 && !footerInView && !contactInView);
   };
   const requestTopUpdate = () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateTopButton); };
   window.addEventListener('scroll', requestTopUpdate, { passive: true });

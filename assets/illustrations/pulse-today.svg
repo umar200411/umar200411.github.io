@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 620" width="300" height="620" font-family="'Space Grotesk','Inter',system-ui,sans-serif">
+  <!-- Concept illustration drawn for the portfolio. Not a screenshot of the app. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10183f"/><stop offset=".5" stop-color="#3b3a8f"/><stop offset=".8" stop-color="#a86bb8"/><stop offset="1" stop-color="#ffb27a"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+    <clipPath id="screen"><rect width="300" height="620" rx="34"/></clipPath>
+  </defs>
+  <style>.sun{animation:rise 9s ease-in-out infinite alternate}.st{animation:tw 3s ease-in-out infinite alternate}.s2{animation-delay:-1.4s}.ring{stroke-dasharray:132 69;animation:ring 6s ease-in-out infinite alternate}@keyframes rise{from{transform:translateY(16px)}to{transform:translateY(-14px)}}@keyframes tw{to{opacity:.25}}@keyframes ring{from{stroke-dasharray:110 91}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+  <g clip-path="url(#screen)">
+    <rect width="300" height="620" fill="#0a0e1b"/>
+    <rect width="300" height="262" fill="url(#sky)"/>
+    <g fill="#fff"><circle class="st" cx="40" cy="62" r="1.4"/><circle class="st s2" cx="96" cy="36" r="1.1"/><circle class="st" cx="168" cy="58" r="1.2"/><circle class="st s2" cx="262" cy="42" r="1.5"/><circle class="st" cx="226" cy="88" r="1"/></g>
+    <g class="sun"><circle cx="214" cy="176" r="70" fill="url(#glow)"/><circle cx="214" cy="176" r="22" fill="#ffe2b0"/></g>
+    <path d="M0 226l46-40 34 26 52-58 46 50 36-26 86 62v30H0z" fill="#2a2566" opacity=".85"/>
+    <path d="M0 250l60-34 50 24 70-38 60 34 60-20v60H0z" fill="#141433"/>
+    <text x="24" y="104" fill="#fff" opacity=".72" font-size="13">Today</text>
+    <text x="24" y="134" fill="#fff" font-size="26" font-weight="700" letter-spacing="-1">Your day</text>
+    <rect y="254" width="300" height="366" rx="26" fill="#0a0e1b"/>
+    <rect x="18" y="274" width="264" height="92" rx="18" fill="#121937" stroke="#4de2ff" stroke-opacity=".28"/>
+    <g fill="none" stroke-width="8" stroke-linecap="round"><circle cx="64" cy="320" r="28" stroke="#24305c"/><circle class="ring" cx="64" cy="320" r="28" stroke="#4de2ff" pathLength="201" transform="rotate(-90 64 320)"/></g>
+    <path d="M52 320h6l3-8 5 15 4-7h6" fill="none" stroke="#c8ff4d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="110" y="314" fill="#eef1fb" font-size="16" font-weight="600">Progress</text><text x="110" y="336" fill="#a3abc4" font-size="13">Tasks and routines</text>
+    <g font-size="14" font-weight="600" fill="#eef1fb">
+      <rect x="18" y="382" width="264" height="54" rx="16" fill="#10162c"/><rect x="32" y="396" width="26" height="26" rx="8" fill="#4de2ff" opacity=".2"/><circle cx="45" cy="409" r="5" fill="#4de2ff"/><text x="72" y="414">Classes</text><rect x="222" y="405" width="46" height="8" rx="4" fill="#24305c"/>
+      <rect x="18" y="446" width="264" height="54" rx="16" fill="#10162c"/><rect x="32" y="460" width="26" height="26" rx="8" fill="#b39cff" opacity=".2"/><circle cx="45" cy="473" r="5" fill="#b39cff"/><text x="72" y="478">Study session</text><rect x="222" y="469" width="46" height="8" rx="4" fill="#24305c"/>
+      <rect x="18" y="510" width="264" height="54" rx="16" fill="#10162c"/><rect x="32" y="524" width="26" height="26" rx="8" fill="#c8ff4d" opacity=".2"/><circle cx="45" cy="537" r="5" fill="#c8ff4d"/><text x="72" y="542">Namaz</text><rect x="222" y="533" width="46" height="8" rx="4" fill="#24305c"/>
+      <rect x="18" y="574" width="264" height="54" rx="16" fill="#10162c"/>
+    </g>
+  </g>
+</svg>

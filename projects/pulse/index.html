@@ -45,11 +45,11 @@
   <meta name="twitter:image:alt" content="Pulse case study: an all-in-one app for students, in development">
   <link rel="canonical" href="https://umarsaeedqureshi.com/projects/pulse/">
   <link rel="icon" href="../../favicon.ico" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../site.css?v=20261109-4">
-  <link rel="stylesheet" href="../../case-study.css?v=20261109-4">
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="../../site.css?v=20261201-1">
+  <link rel="stylesheet" href="../../case-study.css?v=20261201-1">
+  <link rel="stylesheet" href="../../refresh.css?v=20261201-1">
   <title>Pulse Case Study | Umar Saeed Qureshi</title>
 </head>
 <body class="case-study-page pulse-case-page">
@@ -81,11 +81,10 @@
           <div class="pulse-hero-meta"><span>DEVELOPMENT · PRODUCT DESIGN · UI/UX</span><span>FOR STUDENTS</span><span>IN DEVELOPMENT</span></div>
           <div class="pulse-hero-actions"><a class="pulse-button pulse-button--primary" href="#features">See the features <span aria-hidden="true">↓</span></a><a class="pulse-button pulse-button--secondary" href="mailto:umar@umarsaeedqureshi.com?subject=Pulse%20product%20inquiry">Ask about Pulse <span aria-hidden="true">↗</span></a></div>
         </div>
-        <div class="pulse-hero-visual" data-pulse-media-slot="dashboard" role="img" aria-label="Pulse preview. Screenshots coming soon.">
-          <span class="pulse-visual-topline">PULSE / PRODUCT PREVIEW</span>
+        <div class="pulse-hero-visual" data-pulse-media-slot="dashboard">
           <div class="pulse-placeholder-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="pulse-visual-message"><span>SCREENSHOTS COMING SOON</span><strong>The app is still<br>being built.</strong><small>I'll add real screens here soon.</small></div>
-          <span class="pulse-visual-caption">PULSE / IN DEVELOPMENT</span>
+          <figure class="concept-phone"><img src="../../assets/illustrations/pulse-today.svg" width="300" height="620" fetchpriority="high" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes, a study session and prayer times."></figure>
+          <span class="pulse-visual-caption">CONCEPT ILLUSTRATION / NOT A SCREENSHOT</span>
         </div>
       </div>
     </section>
@@ -134,7 +133,7 @@
     <section class="pulse-section pulse-living-sky" aria-labelledby="living-sky-title">
       <div class="container pulse-living-grid">
         <div class="pulse-living-copy"><span class="pulse-section-kicker">05 / SIGNATURE EXPERIENCE</span><h2 id="living-sky-title">Living Sky: a dashboard that moves with the time of day.</h2><p>Living Sky is the idea behind the Pulse dashboard: a sky that follows the time of day, and the weather where it's available.</p><p>Think of a sun and moon that move across the screen, colours that shift from day to night, drifting clouds, stars and mountains in the distance. Weather effects are still on the to-do list.</p><span class="pulse-inline-status">IN PROGRESS</span></div>
-        <div class="pulse-living-placeholder" data-pulse-media-slot="livingSky" role="img" aria-label="Living Sky preview, coming soon."><span>PREVIEW COMING SOON</span><strong>Living Sky</strong><small>Illustration, not a screenshot</small></div>
+        <figure class="pulse-living-placeholder pulse-living-art" data-pulse-media-slot="livingSky"><img src="../../assets/illustrations/pulse-living-sky.svg" width="800" height="500" loading="lazy" decoding="async" alt="Concept illustration of Living Sky: the sun sets behind layered mountains, then the moon and stars appear."><figcaption>CONCEPT ILLUSTRATION / NOT A SCREENSHOT</figcaption></figure>
       </div>
     </section>
 
@@ -142,10 +141,10 @@
       <div class="container">
         <div class="pulse-section-heading"><span class="pulse-section-kicker">06 / DESIGN</span><h2 id="design-title">Designed to stay out of the way.</h2><p>Clear layouts and gentle motion, so planning your day feels easy instead of like another chore.</p></div>
         <div class="pulse-design-principles"><article><span>01</span><h3>Calm by default</h3><p>Soft colours, plenty of space and nothing shouting for attention.</p></article><article><span>02</span><h3>Clear next steps</h3><p>The most important thing on the screen is always the easiest to see.</p></article><article><span>03</span><h3>Motion with purpose</h3><p>Smooth transitions and small animations that confirm what you just did.</p></article><article><span>04</span><h3>Consistent themes</h3><p>Light and dark modes that feel like the same app.</p></article></div>
-        <div class="pulse-screen-gallery" aria-label="Pulse screens, coming soon">
+        <div class="pulse-screen-gallery" aria-label="Pulse screens" hidden>
           <div class="pulse-screen-placeholder" data-pulse-media-slot="dashboard"><span>COMING SOON</span><strong>Today Dashboard</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="learning"><span>COMING SOON</span><strong>Learning</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="planner"><span>COMING SOON</span><strong>Planner</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="academics"><span>COMING SOON</span><strong>Academics</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="academicGroups"><span>COMING SOON</span><strong>Academic Groups</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="progress"><span>COMING SOON</span><strong>Progress</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="settings"><span>COMING SOON</span><strong>Settings</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="namaz"><span>COMING SOON</span><strong>Namaz</strong></div>
         </div>
-        <p class="pulse-media-caption">Real screenshots will go here as each part of the app is ready.</p>
+        <p class="pulse-media-caption">Real screenshots will join this page as each part of the app is ready. The two drawings above show the idea, not the app.</p>
       </div>
     </section>
 
@@ -172,15 +171,15 @@
     </section>
   </main>
   <footer class="pulse-footer"><div class="container"><a class="pulse-footer-brand" href="/">umar<span>✳</span></a><p>© 2026 UMAR SAEED QURESHI · PULSE / IN DEVELOPMENT</p><a href="/#work">All projects ↑</a></div></footer>
-  <script src="../../script.js?v=20261109-4" defer></script>
-  <script src="../../effects.js?v=20261109-4" defer></script>
+  <script src="../../script.js?v=20261201-1" defer></script>
+  <script src="../../effects.js?v=20261201-1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="../../animations.js?v=20261109-4" defer></script>
-  <script src="../../pulse-media.js?v=20261109-4" defer></script>
-  <script src="../../pulse-case-study.js?v=20261109-4" defer></script>
+  <script src="../../animations.js?v=20261201-1" defer></script>
+  <script src="../../pulse-media.js?v=20261201-1" defer></script>
+  <script src="../../pulse-case-study.js?v=20261201-1" defer></script>
 </body>
 </html>

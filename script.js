@@ -158,6 +158,13 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 updateScrollUI();
 
+// With room for every step side by side, all four start open; smaller screens keep one open.
+if (window.matchMedia('(min-width: 1200px)').matches) {
+  document.querySelectorAll('.process-step').forEach(step => {
+    step.classList.add('is-open');
+    step.querySelector('.process-trigger')?.setAttribute('aria-expanded', 'true');
+  });
+}
 document.querySelectorAll('.process-trigger').forEach(trigger => {
   trigger.addEventListener('click', () => {
     const step = trigger.closest('.process-step');
@@ -373,20 +380,28 @@ const stateTitle = document.querySelector('[data-state-title]');
 const stateCopy = document.querySelector('[data-state-copy]');
 const stateButtons = document.querySelectorAll('[data-state]');
 const stateMessages = {
-    idle: ['Ready to book', 'Pick a state below, or run the full flow.'],
-  loading: ['Checking availability…', 'Looking for open time slots.'],
-  success: ['Booking confirmed', 'Saturday, 4:00 PM. See you then!'],
-  error: ['Could not complete booking', 'That slot was just taken. Pick another time.']
+  idle: ['Ready to book', 'Pick a state below, or run the full flow.', 'Run booking flow'],
+  loading: ['Checking availability…', 'Looking for open time slots.', 'Checking…'],
+  success: ['Booking confirmed', 'Saturday, 4:00 PM. See you then!', 'Book another'],
+  error: ['Could not complete booking', 'The connection dropped. Nothing was booked.', 'Try again'],
+  empty: ['No open times on Saturday', 'Every slot is taken. Check another day.', 'Check Sunday']
 };
+const stateLabel = document.querySelector('[data-state-label]');
 const stateDemo = document.querySelector('.state-demo');
 let bookingFlowTimer = 0;
 function setLabState(state) {
   const message = stateMessages[state];
   if (!message) return;
-    stateButtons.forEach(item => item.classList.toggle('is-selected', item.dataset.state === state && !item.classList.contains('state-trigger')));
+  stateButtons.forEach(item => {
+    if (item.classList.contains('state-trigger')) return;
+    const selected = item.dataset.state === state;
+    item.classList.toggle('is-selected', selected);
+    item.setAttribute('aria-pressed', String(selected));
+  });
   const apply = () => {
     if (stateTitle) stateTitle.textContent = message[0];
     if (stateCopy) stateCopy.textContent = message[1];
+    if (stateLabel) stateLabel.textContent = message[2];
     stateDemo?.setAttribute('data-active-state', state);
   };
   // The motion layer crossfades between states; otherwise a small CSS transition plays.
@@ -400,20 +415,30 @@ function setLabState(state) {
     requestAnimationFrame(() => stateDemo.classList.add('state-changing'));
   }
 }
+let bookingRuns = 0;
 stateButtons.forEach(button => button.addEventListener('click', () => {
+  const startedFrom = stateDemo?.dataset.activeState;
   window.clearTimeout(bookingFlowTimer);
   setLabState(button.dataset.state);
-  // "Run booking flow" plays the whole sequence: loading, then a confirmed booking.
+  // The main button plays the whole story. The first run fails so the retry has something to
+  // recover from; every run after that (retry, another day, book another) ends in a booking.
   if (button.classList.contains('state-trigger')) {
-    bookingFlowTimer = window.setTimeout(() => setLabState('success'), reduceMotion.matches ? 600 : 1700);
+    const outcome = bookingRuns === 0 && startedFrom === 'idle' ? 'error' : 'success';
+    bookingRuns += 1;
+    bookingFlowTimer = window.setTimeout(() => setLabState(outcome), reduceMotion.matches ? 600 : 1500);
   }
 }));
+document.querySelector('[data-state-reset]')?.addEventListener('click', () => {
+  window.clearTimeout(bookingFlowTimer);
+  bookingRuns = 0;
+  setLabState('idle');
+});
 
 const projectFilters = document.querySelectorAll('.project-filter');
 const projectCards = document.querySelectorAll('[data-project-type]');
 projectFilters.forEach(filter => filter.addEventListener('click', () => {
   const selected = filter.dataset.filter;
-    projectFilters.forEach(item => item.classList.toggle('is-active', item === filter));
+    projectFilters.forEach(item => { item.classList.toggle('is-active', item === filter); item.setAttribute('aria-pressed', String(item === filter)); });
   const matchesFilter = card => selected === 'all' || card.dataset.projectType.split(' ').includes(selected);
   // The motion layer reflows the list with GSAP Flip; otherwise cards toggle with a short CSS fade.
   if (window.PortfolioMotion?.filterProjects?.([...projectCards], matchesFilter)) return;
@@ -430,18 +455,44 @@ projectFilters.forEach(filter => filter.addEventListener('click', () => {
 }));
 
 const projectBrief = document.querySelector('#project-brief');
-projectBrief?.addEventListener('submit', event => {
-  event.preventDefault();
+// The draft lives in the form only: it is never stored, and the preview is plain text.
+const briefPreview = document.querySelector('[data-brief-preview]');
+function briefMessage() {
   const data = new FormData(projectBrief);
   const name = String(data.get('name') || '').trim();
-  const body = [
+  return { name, body: [
     name ? `Hi Umar, I'm ${name}.` : 'Hi Umar,',
     '',
     `Project type: ${data.get('type')}`,
     `Timeline: ${data.get('timeline')}`,
     '',
     String(data.get('message') || '').trim() || 'I would like to discuss a project.'
-  ].join('\n');
+  ].join('\n') };
+}
+function updateBriefPreview() { if (briefPreview) briefPreview.textContent = briefMessage().body; }
+if (projectBrief) {
+  updateBriefPreview();
+  projectBrief.addEventListener('input', updateBriefPreview);
+  projectBrief.querySelector('[data-brief-copy]')?.addEventListener('click', async () => {
+    const status = projectBrief.querySelector('.brief-status');
+    const { body } = briefMessage();
+    try {
+      await navigator.clipboard.writeText(body);
+      if (status) status.textContent = 'Message copied.';
+    } catch {
+      // Clipboard blocked: select the preview so it can be copied by hand.
+      const range = document.createRange();
+      range.selectNodeContents(briefPreview);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (status) status.textContent = 'Select the message and copy it.';
+    }
+  });
+}
+projectBrief?.addEventListener('submit', event => {
+  event.preventDefault();
+  const { name, body } = briefMessage();
   const status = projectBrief.querySelector('.brief-status');
   if (event.submitter?.value === 'whatsapp') {
     if (status) status.textContent = 'Opening WhatsApp…';
@@ -458,7 +509,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest?.('[data-brief-type]');
   if (!link || !projectBrief) return;
   const typeSelect = projectBrief.querySelector('select[name="type"]');
-  if (typeSelect) typeSelect.value = link.dataset.briefType;
+  if (typeSelect) { typeSelect.value = link.dataset.briefType; updateBriefPreview(); }
   projectBrief.classList.remove('is-highlighted');
   requestAnimationFrame(() => projectBrief.classList.add('is-highlighted'));
 });

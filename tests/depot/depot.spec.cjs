@@ -1,4 +1,21 @@
-const { test, expect } = require('@playwright/test');
+const { test: base, expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+
+// Test visits must never reach the live analytics accounts, including in contexts a test opens itself.
+const tracking = /googletagmanager|google-analytics|analytics\.google|matomo/;
+const test = base.extend({
+  browser: [async ({ browser }, use) => {
+    const open = browser.newContext.bind(browser);
+    browser.newContext = async options => {
+      const context = await open(options);
+      await context.route(tracking, route => route.abort());
+      return context;
+    };
+    await use(browser);
+    browser.newContext = open;
+  }, { scope: 'worker' }],
+  context: async ({ context }, use) => { await context.route(tracking, route => route.abort()); await use(context); }
+});
 const path = require('node:path');
 
 const sizes = [
@@ -74,7 +91,7 @@ test('original project filters, galleries, and State Lab remain interactive', as
 test('Pulse is the first Work-container project and links to its case study', async ({page}) => {
   await loaded(page);
   await getTrigger(page,'work').click();
-  await expect(page.locator('.depot-content-featured-project strong')).toHaveText('Pulse');
+  await expect(page.locator('.depot-pulse-name')).toHaveText('Pulse');
   await expect(page.locator('.depot-content-featured-project')).toContainText('IN DEVELOPMENT');
   await expect(page.locator('.depot-content-featured-project a[href="/projects/pulse/?from=depot"]')).toHaveText('View case study ↗');
   const projectNames=await page.locator('.depot-content-entry > strong').allTextContents();
@@ -101,9 +118,9 @@ test('Pulse featured project filters and opens the single detailed case study ro
   await expect(page).toHaveURL(/\/projects\/pulse\/$/);
   await expect(page.getByRole('heading',{name:/Pulse.*Productivity that feels alive/})).toBeVisible();
   await expect(page.locator('.pulse-feature-card')).toHaveCount(10);
-  await expect(page.locator('.pulse-screen-placeholder')).toHaveCount(8);
-  await expect(page.locator('.pulse-hero-visual')).toContainText('SCREENSHOTS COMING SOON');
-  await expect(page.locator('.pulse-case-main img')).toHaveCount(0);
+  await expect(page.locator('.pulse-screen-gallery')).toBeHidden();
+  await expect(page.locator('.pulse-hero-visual')).toContainText('NOT A SCREENSHOT');
+  await expect(page.locator('.pulse-living-art')).toContainText('NOT A SCREENSHOT');
   await expect(page.locator('.pulse-truth-note')).toContainText('still in development');
   await expect(page.locator('.pulse-evidence-note')).toContainText('once the first version ships');
   await expect(page.locator('.pulse-cta a[href="/#work"]')).toBeVisible();
@@ -493,3 +510,79 @@ test('motion layer loads and leaves every section fully visible', async ({page})
   await expect(page.locator('.stat-number').first()).toHaveText('01');
   expect(errors).toEqual([]);
 });
+
+test('container names are readable: nothing is drawn over them and they fit their box', async ({page}) => {
+  for(const [width,height] of [[1920,1080],[1440,900],[1024,768],[768,1024],[390,844],[320,700]]) {
+    await page.setViewportSize({width,height});
+    await loaded(page);
+    const bad=await page.evaluate(()=>[...document.querySelectorAll('.depot-container')].flatMap(box=>{
+      const label=box.querySelector('.depot-container-label');
+      const front=box.querySelector('.depot-face-front');
+      const above=[...front.children].filter(el=>el.matches('.depot-door')).some(el=>Number(getComputedStyle(el).zIndex)>=Number(getComputedStyle(label).zIndex));
+      return above||label.scrollWidth>label.clientWidth+1 ? [label.textContent] : [];
+    }));
+    expect(bad).toEqual([]);
+  }
+});
+
+test('State Lab recovers from an error, shows an empty state and resets', async ({page}) => {
+  await loaded(page);
+  await page.locator('#state-lab').scrollIntoViewIfNeeded();
+  const demo=page.locator('.state-demo'), run=page.locator('.state-trigger');
+  await run.click();
+  await expect(demo).toHaveAttribute('data-active-state','loading');
+  await expect(demo).toHaveAttribute('data-active-state','error');
+  await expect(run).toContainText('Try again');
+  await run.click();
+  await expect(demo).toHaveAttribute('data-active-state','success');
+  await page.getByRole('button',{name:'Empty',exact:true}).click();
+  await expect(page.locator('[data-state-title]')).toContainText('No open times');
+  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await expect(page.locator('[data-state-title]')).toHaveText('Ready to book');
+  await expect(page.locator('.state-control[data-state="idle"]')).toHaveAttribute('aria-pressed','true');
+});
+
+test('brief preview mirrors the form as plain text, copies, and is never stored or sent', async ({page}) => {
+  const requests=[];
+  page.on('request',r=>requests.push(r.url()+(r.postData()||'')));
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{window.__copied=t;return Promise.resolve()}}}));
+  await loaded(page);
+  await page.locator('#project-brief textarea').fill('<b>zebra</b> booking app');
+  await expect(page.locator('[data-brief-preview]')).toContainText('<b>zebra</b> booking app');
+  await expect(page.locator('[data-brief-preview] b')).toHaveCount(0);
+  await page.locator('[data-brief-copy]').click();
+  await expect(page.locator('.brief-status')).toHaveText('Message copied.');
+  expect(await page.evaluate(()=>window.__copied)).toContain('zebra');
+  expect(await page.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage)+document.cookie)).not.toContain('zebra');
+  expect(requests.filter(r=>/zebra/i.test(r))).toEqual([]);
+});
+
+for(const url of ['/','/projects/pulse/','/projects/beautify/','/projects/magnet-masala/']) {
+  test(`no horizontal overflow, broken local files or script errors: ${url}`, async ({page}) => {
+    test.setTimeout(90000);
+    const problems=[];
+    page.on('pageerror',e=>problems.push(e.message));
+    page.on('response',r=>{ if(r.url().startsWith('http://127.0.0.1')&&r.status()>=400) problems.push(r.status()+' '+r.url()); });
+    for(const width of [320,390,768,1024,1440]) {
+      await page.setViewportSize({width,height:width<700?800:900});
+      await page.goto(url);
+      await page.evaluate(async()=>{ for(let y=0;y<document.documentElement.scrollHeight;y+=700){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,20)); } });
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth),String(width)).toBeLessThanOrEqual(width);
+    }
+    const anchors=await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!/^depot-/.test(id)&&!document.getElementById(id)));
+    expect(anchors).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+  for(const colorScheme of ['dark','light']) for(const width of [390,1440]) {
+    test(`axe: ${url} ${colorScheme} ${width}`, async ({browser,browserName}) => {
+      test.skip(browserName!=='chromium','axe runs once');
+      const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',colorScheme,reducedMotion:'reduce',viewport:{width,height:900}});
+      const page=await context.newPage();
+      await page.goto(url);
+      await page.waitForTimeout(600);
+      const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+      expect(violations.map(v=>`${v.id}: ${v.nodes.slice(0,12).map(n=>n.target.join(' ')+' '+(n.any[0]?.data?.contrastRatio||'')).join(' | ')}`)).toEqual([]);
+      await context.close();
+    });
+  }
+}

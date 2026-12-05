@@ -26,7 +26,7 @@ window.umarDepotContent = {
       'My background mixes computer science, business and information systems, so I think about what the product needs, not just the code.'
     ],
     entries:[
-      ['Zamindar Technologies','Mobile app development. Their product: Zamindar Partner, an agri-commerce app.',['Company','https://zamindartech.com/']],
+      ['Zamindar Technologies','Mobile app development. Their product: Zamindar Partner, an agri-commerce app.'],
       ['Token Talent','Mobile app development for employee self-service (ESS).',['Company','https://tokentalent.co/'],['ESS app','https://tokentalent.co/ess-app']]
     ],
     links:[['Read the full story ↓','#about'],['Explore experience ↓','#experience'],['Download resume ↓','/assets/Umar-Saeed-Qureshi-Resume.pdf']]
