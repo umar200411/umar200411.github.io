@@ -37,7 +37,8 @@ document.addEventListener('click', event => {
   if (!button) return;
   const next = rootElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('theme', next); } catch { /* private mode: the choice lasts for this page only */ }
-  if (!document.startViewTransition || reduceMotion.matches) {
+  // Phones switch instantly: the circular reveal snapshots the whole page, which is slow to respond on touch devices.
+  if (!document.startViewTransition || reduceMotion.matches || coarsePointer.matches) {
     applyTheme(next);
     return;
   }
