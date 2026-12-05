@@ -55,7 +55,8 @@
     }
 
     // Phones and tablets get a single still frame: the CSS aurora carries the ambient motion there.
-    get animated() { return !reduceMotion.matches && !lite && !coarse; }
+    // Drawn once as a still frame everywhere: a canvas redrawn every frame competes with scrolling.
+    get animated() { return false; }
 
     sync() {
       const run = this.visible && !document.hidden && this.animated;

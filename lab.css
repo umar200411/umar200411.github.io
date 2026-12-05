@@ -40,7 +40,7 @@
 :root[data-theme="light"] .lab-aurora::after { background: radial-gradient(30% 26% at 58% 64%, rgba(101, 163, 13, .08), transparent 70%), radial-gradient(28% 34% at 88% 58%, rgba(14, 165, 233, .12), transparent 70%); }
 .state-lab-section, .work-section { isolation: isolate; }
 
-body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-events: none; opacity: var(--lab-grain-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
+body::after { content: ""; display: none; position: fixed; z-index: 90; inset: 0; pointer-events: none; opacity: var(--lab-grain-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
 
 /* The page grid fades out towards the edges and the hero blueprint recedes into the distance. */
 .portfolio-details::before { -webkit-mask-image: radial-gradient(130% 70% at 50% 0%, #000 20%, rgba(0, 0, 0, .35) 60%, transparent 92%); mask-image: radial-gradient(130% 70% at 50% 0%, #000 20%, rgba(0, 0, 0, .35) 60%, transparent 92%); }
@@ -153,8 +153,8 @@ body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-event
 
 /* ---------- Section reveals: staggered fade-up, slightly blurred to sharp ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .js .reveal { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(6px); transition: opacity .75s var(--ease), transform .85s var(--ease), filter .75s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
-  .js .reveal.in-view { opacity: 1; transform: none; filter: none; }
+  .js .reveal { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity .7s var(--ease), transform .8s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
+  .js .reveal.in-view { opacity: 1; transform: none; }
   .js .reveal h2, .js h2.reveal { clip-path: none; transform: none; }
   .js .reveal.in-view h2 { clip-path: none; }
   .js .skill-card.reveal.in-view, .js .service-card.reveal.in-view { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
@@ -343,3 +343,16 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
 @keyframes lab-hero-sink { to { translate: 0 -26px; } }
 @keyframes lab-drift { from { translate: 0 34px; } to { translate: 0 -34px; } }
 @keyframes lab-settle { from { scale: .9; opacity: .35; } to { scale: 1; opacity: 1; } }
+
+/* ---------- Motion budget: keep scrolling smooth on every machine ---------- */
+/* Only a handful of things move on their own: the hero aurora, the floor scan line and the crane.
+   Everything else animates in response to the visitor (hover, scroll, click). Measured: these
+   always-on loops and full-screen layers were what made scrolling stutter on slower computers. */
+.site-header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--header-bg-solid); }
+.lab-aurora::after, .lab-aurora--break { display: none; }
+.depot-atmosphere { will-change: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .depot-atmosphere--one, .depot-atmosphere--two, .depot-workspace::after, .depot-character,
+  .depot-intro-link--primary::after, .lab-chip--a, .lab-chip--b, .project-art-chip { animation: none; }
+  .depot-chip, .depot-chip--firebase, .depot-chip--dart { animation: depot-chip-in .8s var(--depot-ease, ease) .7s backwards; }
+}

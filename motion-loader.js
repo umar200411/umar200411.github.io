@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Loads the GSAP + Lenis motion layer (animations.js) only where it adds
+   Loads the GSAP motion layer (animations.js) only where it adds
    something, and only once the page has finished loading:
      - desktop-style devices with a mouse or trackpad (fine pointer + hover)
      - no reduced-motion preference, not flagged as a low-power device
    Phones and tablets skip it entirely: they scroll natively and keep the CSS
-   animations and fallbacks in script.js, which saves ~56 KB of JavaScript and
+   animations and fallbacks in script.js, which saves ~52 KB of JavaScript and
    a lot of layout work on the devices that can least afford it.
    ========================================================================== */
 (() => {
@@ -20,7 +20,6 @@
     [cdn + 'gsap@3.13.0/dist/gsap.min.js', 'sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc'],
     [cdn + 'gsap@3.13.0/dist/ScrollTrigger.min.js', 'sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh'],
     [cdn + 'gsap@3.13.0/dist/Flip.min.js', 'sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy'],
-    [cdn + 'lenis@1.3.4/dist/lenis.min.js', 'sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu'],
     [base + 'animations.js' + version, '']
   ];
   const start = () => scripts.forEach(([src, integrity]) => {

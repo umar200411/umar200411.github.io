@@ -176,7 +176,7 @@
     dialog = document.createElement('dialog');
     dialog.className = 'lab-palette';
     dialog.setAttribute('aria-label', 'Jump to a section, project or contact');
-    dialog.innerHTML = '<input class="lab-palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="lab-cmd-list" aria-autocomplete="list" placeholder="Jump to… (sections, projects, resume, email)" spellcheck="false" autocomplete="off"><ul class="lab-palette-list" id="lab-cmd-list" role="listbox" aria-label="Results" data-lenis-prevent></ul><div class="lab-palette-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>';
+    dialog.innerHTML = '<input class="lab-palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="lab-cmd-list" aria-autocomplete="list" placeholder="Jump to… (sections, projects, resume, email)" spellcheck="false" autocomplete="off"><ul class="lab-palette-list" id="lab-cmd-list" role="listbox" aria-label="Results"></ul><div class="lab-palette-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>';
     input = dialog.querySelector('input');
     list = dialog.querySelector('ul');
     input.addEventListener('input', () => { active = 0; render(); });

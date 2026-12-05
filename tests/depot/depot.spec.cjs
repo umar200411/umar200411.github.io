@@ -548,8 +548,16 @@ test('motion layer loads and leaves every section fully visible', async ({page})
   await loaded(page);
   await expect(page.locator('html')).toHaveClass(/gsap/);
   await expect(page.getByRole('heading',{name:'I build Flutter apps and websites.'})).toBeVisible();
-  await page.evaluate(async()=>{ for(let y=0;y<document.documentElement.scrollHeight;y+=400){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } });
-  await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll('[data-reveal]')].filter(el=>!el.hidden&&Number(getComputedStyle(el).opacity)<.99).length)).toBe(0);
+  // Every revealed block must end fully visible once it is on screen (some fade with scroll position
+  // itself, so each one is checked in view rather than all at once from wherever the scroll stops).
+  test.setTimeout(120000);
+  const count=await page.locator('[data-reveal]').count();
+  for(let i=0;i<count;i++) {
+    const el=page.locator('[data-reveal]').nth(i);
+    if(await el.evaluate(node=>Boolean(node.closest('[hidden]')))) continue;
+    await el.evaluate(node=>node.scrollIntoView({block:'center'}));
+    await expect.poll(()=>el.evaluate(node=>Number(getComputedStyle(node).opacity)),{timeout:5000}).toBeGreaterThan(.99);
+  }
   await expect(page.locator('.release-window')).toContainText('ready to ship_');
   await expect(page.locator('.hero-path')).toHaveCount(2);
   await expect(page.locator('.depot-intro [data-count], .stat-number')).toHaveCount(0);
