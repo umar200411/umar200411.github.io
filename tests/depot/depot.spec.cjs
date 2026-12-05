@@ -555,7 +555,7 @@ test('motion layer loads and leaves every section fully visible', async ({page})
   for(let i=0;i<count;i++) {
     const el=page.locator('[data-reveal]').nth(i);
     if(await el.evaluate(node=>Boolean(node.closest('[hidden]')))) continue;
-    await el.evaluate(node=>node.scrollIntoView({block:'center'}));
+    await el.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
     await expect.poll(()=>el.evaluate(node=>Number(getComputedStyle(node).opacity)),{timeout:5000}).toBeGreaterThan(.99);
   }
   await expect(page.locator('.release-window')).toContainText('ready to ship_');

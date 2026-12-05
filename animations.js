@@ -190,7 +190,14 @@
 
   /* ---------- Keep trigger positions right as images and fonts arrive ---------- */
   let refreshTimer = 0;
-  const refreshSoon = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200); };
+  // A refresh briefly restores the scroll position, which would cut short a smooth scroll in
+  // progress (e.g. after clicking a menu link), so it waits until scrolling has settled.
+  let lastScroll = 0;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const refreshSoon = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => (performance.now() - lastScroll < 400 ? refreshSoon() : ScrollTrigger.refresh()), 200);
+  };
   document.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', refreshSoon, { once: true }); });
   window.addEventListener('load', refreshSoon);
   document.fonts?.ready.then(refreshSoon);
