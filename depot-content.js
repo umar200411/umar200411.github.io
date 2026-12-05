@@ -3,7 +3,7 @@ window.umarDepotContent = {
     kicker:'01 / HELLO', title:"Hi, I'm Umar.",
     role:'Flutter & Web Developer',
     paragraphs:['I build Flutter apps and websites.',"Right now I'm building Pulse, an all-in-one app for students. My salon booking app, Beautify, is live on Google Play."],
-    links:[['View my work ↗','#depot-work','work'],['Full project details ↓','#work'],["Let's talk ↗",'mailto:umar@umarsaeedqureshi.com']]
+    links:[['View my work ↗','#work','work'],['Full project details ↓','#work'],["Let's talk ↗",'mailto:umar@umarsaeedqureshi.com']]
   },
   work: {
     kicker:'02 / SELECTED WORK', title:'The work.',

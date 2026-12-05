@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Motion layer: GSAP (ScrollTrigger, SplitText, Flip) + Lenis.
+   Motion layer: GSAP (ScrollTrigger, Flip) + Lenis.
    Driven by data attributes in the HTML:
      data-reveal        fade up once when scrolled into view (siblings stagger)
-     data-split="lines" headline revealed line by line from behind a mask
+     data-split="words" hero headline revealed word by word (spaces stay outside the spans)
      data-count         number counts up from 0 once
      data-magnetic      subtle magnetic pull (fine pointers only)
      data-type-lines    terminal lines type out once
@@ -20,9 +20,9 @@
   const heroWaiting = root.classList.contains('motion-wait');
   const releaseHero = () => root.classList.remove('motion-wait');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const { gsap, ScrollTrigger, SplitText, Flip, Lenis } = window;
+  const { gsap, ScrollTrigger, Flip, Lenis } = window;
   if (reduced || !gsap || !ScrollTrigger) { releaseHero(); return; }
-  gsap.registerPlugin(...[ScrollTrigger, SplitText, Flip].filter(Boolean));
+  gsap.registerPlugin(...[ScrollTrigger, Flip].filter(Boolean));
 
   /* ---------- Global timing tokens: tweak motion here ---------- */
   const light = matchMedia('(hover: none), (max-width: 767px)').matches;     // touch / small screens
@@ -99,14 +99,11 @@
     const heroCounts = [...intro.querySelectorAll('[data-count]')];
     heroCounts.forEach(el => { el.dataset.final = el.textContent; });
     gsap.from(kicker, { opacity: 0, y: MOTION.offset, clearProps: clear });
-    if (headline && SplitText) {
-      SplitText.create(headline, {
-        type: 'lines', mask: 'lines', autoSplit: true,
-        onSplit(self) {
-          gsap.set(self.masks, { paddingBottom: '0.14em', marginBottom: '-0.14em' }); // keep descenders inside the mask
-          return gsap.from(self.lines, { yPercent: 110, duration: 0.9, stagger: 0.08, delay: 0.1 });
-        }
-      });
+    // Words are animated one by one. They are already separate spans in the HTML with real
+    // spaces between them, so nothing is re-split and no space can be lost at any width.
+    const words = headline ? [...headline.querySelectorAll('.w')] : [];
+    if (words.length) {
+      gsap.from(words, { yPercent: 60, opacity: 0, filter: 'blur(8px)', duration: 0.8, stagger: 0.07, delay: 0.1, clearProps: 'opacity,transform,filter' });
     } else if (headline) {
       gsap.from(headline, { opacity: 0, y: MOTION.offset, delay: 0.1, clearProps: clear });
     }

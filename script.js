@@ -146,7 +146,10 @@ function updateScrollUI() {
   header?.classList.toggle('scrolled', scrollY > 14);
   // The hero has its own navigation; the compact header takes over once it scrolls away.
   const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight - 120 : 0;
-  header?.classList.toggle('is-visible', scrollY > heroBottom);
+  const headerVisible = scrollY > heroBottom;
+  header?.classList.toggle('is-visible', headerVisible);
+  // While it is parked off-screen, the compact header (and its menu button) stays out of the tab order.
+  if (header && heroSection) header.inert = !headerVisible && !document.body.classList.contains('menu-open');
   scrollPending = false;
 }
 window.addEventListener('scroll', () => {

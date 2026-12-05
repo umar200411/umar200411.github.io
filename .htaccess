@@ -27,3 +27,4 @@ RewriteRule ^ https://umarsaeedqureshi.com%{REQUEST_URI} [R=301,L,NE]
   ExpiresByType image/webp "access plus 1 month"
   ExpiresByType image/png "access plus 1 month"
 </IfModule>
+ErrorDocument 404 /404.html

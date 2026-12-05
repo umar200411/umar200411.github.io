@@ -33,7 +33,7 @@
   const params = new URLSearchParams(window.location.search);
   if (params.get('from') !== 'depot') return;
   document.querySelectorAll('[data-pulse-back]').forEach(link => {
-    link.href = '/#depot-work';
+    link.href = '/?depot=work#top';
     link.textContent = link.classList.contains('pulse-back-link') ? '← Back to Work container' : '← Back to Work container';
   });
 })();

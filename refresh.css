@@ -19,8 +19,8 @@
 .section-heading > p { font-size: clamp(16px, 1.35vw, 18px); }
 
 /* ---------- Hero depot ---------- */
-.depot-label, .depot-pick-hint { font-size: 11px; }
-.depot-brand-lockup small { font-size: 11px; color: rgba(238,241,251,.7); }
+.depot-label, .depot-pick-hint { font-size: 12px; }
+.depot-brand-lockup small { font-size: 12px; color: rgba(238,241,251,.7); }
 .depot-intro-meta span { color: rgba(238,241,251,.7); }
 .depot-intro-note { color: rgba(238,241,251,.68); font-size: 12px; }
 .depot-pick-hint { color: rgba(238,241,251,.68); }
@@ -39,7 +39,7 @@
 .depot-door i { top: 46%; right: 9%; width: 3px; height: 42%; }
 .depot-door-right i { right: auto; left: 9%; }
 .depot-container-label { z-index: 7; top: 13%; right: 8%; left: 8%; font-size: clamp(13px, calc(var(--cw) * .118), 21px); line-height: 1.1; letter-spacing: -.01em; text-align: center; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.5), 0 0 14px rgba(0,0,0,.28); transition: opacity .2s ease; }
-.depot-tag { z-index: 7; right: 11%; bottom: 13%; padding: 3px 6px; border-color: rgba(255,255,255,.5); background: rgba(0,0,0,.24); font-size: 10px; transition: opacity .2s ease; }
+.depot-tag { z-index: 7; right: 11%; bottom: 13%; padding: 3px 6px; border-color: rgba(255,255,255,.5); background: rgba(0,0,0,.24); font-size: 12px; transition: opacity .2s ease; }
 .depot-container.is-open :is(.depot-container-label, .depot-tag) { opacity: 0; }
 .depot-container.is-open .depot-face-front { background: radial-gradient(80% 100% at 50% 50%, #fff6cf, color-mix(in srgb, var(--container-color), white 40%) 45%, color-mix(in srgb, var(--container-color), black 30%)); }
 .depot-corner { z-index: 8; width: 8px; height: 8px; border-color: rgba(255,255,255,.75); }
@@ -62,7 +62,7 @@
 }
 .depot-pulse-placeholder { position: relative; min-height: 150px; padding: 0; overflow: hidden; border-style: solid; justify-content: flex-start; }
 .depot-pulse-placeholder img { width: 100%; height: 100%; min-height: 150px; flex: 1; object-fit: cover; object-position: top; }
-.depot-pulse-placeholder span { position: absolute; bottom: 8px; left: 8px; padding: 4px 7px; border-radius: 6px; color: #eef1fb; background: rgba(5,7,15,.82); font-size: 10px; opacity: 1; }
+.depot-pulse-placeholder span { position: absolute; bottom: 8px; left: 8px; padding: 4px 7px; border-radius: 6px; color: #eef1fb; background: rgba(5,7,15,.82); font-size: 12px; opacity: 1; }
 .depot-pulse-feature-copy .depot-pulse-name { color: var(--depot-white); font: 700 24px/1 var(--depot-font-display); letter-spacing: -.03em; }
 .depot-state-controls button { font-size: 12px; }
 :root[data-theme="light"] :is(.depot-intro-note, .depot-intro-meta span, .depot-brand-lockup small) { color: #4d566b; }
@@ -72,14 +72,14 @@
 @media (max-width: 900px) {
   .depot-talk, .depot-explore-toggle { min-height: 44px; font-size: 13px; }
   .depot-shortcuts a { padding-block: 8px; font-size: 14px; }
-  .depot-kicker, .depot-label { font-size: 11px; }
+  .depot-kicker, .depot-label { font-size: 12px; }
   .depot-intro-meta span { font-size: 12px; }
   .depot-character { top: 10%; width: min(100%, 500px); }
   .depot-container { --cw: clamp(112px, 35vw, 190px); --ch: calc(var(--cw) * .44); --cd: calc(var(--cw) * .3); }
   .depot-container-label { font-size: clamp(14px, calc(var(--cw) * .12), 20px); }
-  .depot-chip { font-size: 11px; }
+  .depot-chip { font-size: 12px; }
   .depot-chip--flutter { top: 13%; }
-  .depot-pick-hint { font-size: 10px; }
+  .depot-pick-hint { font-size: 12px; }
   .depot-tools .theme-toggle { width: 44px; height: 44px; }
 }
 @media (max-width: 380px) {
@@ -128,7 +128,7 @@
 .service-card p, .process-trigger p, .skill-body p, .now-grid p, .working-points p { font-size: 16px; }
 .service-top, .skill-top, .skill-bottom, .state-flow article > span, .experience-tag, .experience-media-label, .about-stats small { font-size: 12px; }
 .service-card, .skill-card, .process-step, .now-grid article, .working-points article { box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
-.process-details > span { font-size: 11px; }
+.process-details > span { font-size: 12px; }
 .process-heading { display: grid; max-width: none; margin-bottom: clamp(44px, 4.4vw, 60px); text-align: left; }
 .process-heading p { max-width: 46ch; margin: 18px 0 0; font-size: clamp(16px, 1.35vw, 18px); }
 @media (min-width: 900px) { .process-heading { grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); gap: 0 48px; } .process-heading > span, .process-heading h2 { grid-column: 1; } .process-heading p { grid-row: 2; grid-column: 2; align-self: end; justify-self: end; margin: 0; } }
@@ -280,3 +280,52 @@
   .pulse-hero-visual { min-height: 560px; }
   .concept-phone { width: 218px; }
 }
+
+/* ==========================================================================
+   December 2026 fixes
+   ========================================================================== */
+
+/* Hero headline: each accent word carries its own gradient, so the words (and the real
+   space between them) never need to be re-split by the motion layer. */
+:root .depot-intro h1 em.hero-accent, :root[data-theme] .depot-intro h1 em.hero-accent { color: inherit; background: none; font-style: normal; animation: none; white-space: nowrap; }
+.depot-intro h1 .hero-accent .w { color: transparent; background-image: linear-gradient(95deg, #4de2ff 0%, #7c9bff 28%, #b39cff 50%, #7c9bff 72%, #4de2ff 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; }
+.depot-intro h1 .hero-accent .w + .w { background-position: 35% 0; }
+:root[data-theme="light"] .depot-intro h1 .hero-accent .w { background-image: linear-gradient(95deg, #0e7490 0%, #4f46e5 28%, #7c3aed 50%, #4f46e5 72%, #0e7490 100%); }
+
+/* Navigation: the hero bar and the sticky header share the same six links. */
+@media (max-width: 900px) {
+  .depot-shortcuts { gap: clamp(12px, 3.6vw, 24px); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 24px; }
+}
+/* The sticky header stays readable over any content in both themes. */
+:root { --header-bg: rgba(5, 7, 15, .9); }
+:root[data-theme="light"] { --header-bg: rgba(244, 246, 251, .9); }
+.site-header { background: var(--header-bg); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header { background: var(--header-bg-solid); } }
+
+/* Depot containers: the name sits on a plate above the ridges and the door handles. */
+.depot-container-label { top: 9%; right: auto; left: 50%; width: max-content; max-width: 86%; padding: .22em .55em .26em; border: 1px solid rgba(255,255,255,.28); border-radius: 4px; background: rgba(8, 12, 26, .72); box-shadow: 0 2px 6px rgba(0,0,0,.25); text-shadow: none; transform: translateX(-50%); overflow: hidden; text-overflow: clip; }
+.depot-container--journey .depot-container-label, .depot-container--toolkit .depot-container-label { color: #fff; }
+.depot-door i { top: 58%; height: 28%; }
+.depot-tag { font-size: 12px; padding: 2px 5px; }
+.depot-container--journey .depot-tag, .depot-container--toolkit .depot-tag { color: #10162a; }
+
+/* Crane: the full pick-up runs in about 1s (values match the durations in depot.js). */
+.depot-page { --depot-move: 220ms; --depot-door: 200ms; }
+.depot-page[data-depot-state="LOWERING"] { --depot-move: 150ms; }
+.depot-page[data-depot-state="LIFTING"] { --depot-move: 280ms; }
+.depot-page[data-depot-state="RETURNING"] { --depot-move: 300ms; }
+.depot-finger { transition-duration: 70ms; }
+.depot-skip, .depot-skip * { transition-duration: 0s !important; transition-delay: 0s !important; }
+/* While a container is on the hook, the others step back so nothing overlaps it. */
+.depot-busy .depot-container:not(.is-gripped):not(.is-selected) { opacity: .28; }
+.depot-container.is-gripped { z-index: 24; }
+@media (min-width: 901px) { .depot-container.is-selected { top: var(--display-y, 38%); } }
+
+/* Beautify phone: the whole screen fits the frame, nothing is cropped. */
+.project-phone { aspect-ratio: auto; height: auto; }
+.phone-screen { height: auto; aspect-ratio: 414 / 896; }
+.phone-screen img { height: 100%; object-fit: contain; object-position: center top; }
+.project-card:hover .phone-screen img { transform: none; }
+.case-phone-frame img { box-sizing: content-box; width: calc(100% - 20px); height: auto; object-fit: contain; object-position: center top; background: linear-gradient(#fff, #fff) content-box, linear-gradient(145deg, #23283a, #0a0c14) border-box; }
+/* The stage clips its contents instead of becoming a hidden scroll area that focus could shift. */
+.depot-stage, .depot-workspace { overflow: clip; }

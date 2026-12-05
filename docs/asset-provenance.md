@@ -32,3 +32,8 @@ Acquisition date for the assets in this file: **2026-10-11**. Screenshots are st
 - `assets/character-still-1200.webp` and `character-portrait.webp` are smaller exports of the existing `character-still.webp`.
 - `assets/projects/beautify/*-280.webp` are smaller exports of the existing Google Play screenshots.
 - Space Grotesk, Inter and JetBrains Mono are self-hosted under the SIL Open Font License; licence texts are in `assets/fonts/`.
+
+## 5 December 2026
+
+- `assets/character-still-{480,800,1200,1672}.{webp,avif}` are resized exports of `character-still.png` for the hero `srcset` (the 1672 px file is the full-size original). Made with Pillow; no new artwork.
+- The Beautify Google Play screenshots are only 414 × 896 at the source (`=s0` on the Play CDN returns the same size), and the Discover screenshot is already cropped on its left edge in the store listing itself. The site now shows each screenshot whole (`object-fit: contain`); a fresh, uncropped capture from the app at 2× would fix the edge. See the TODO in `index.html`.

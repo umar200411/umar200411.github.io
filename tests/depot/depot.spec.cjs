@@ -26,17 +26,22 @@ const sizes = [
 ];
 const getContainer = (page,id) => page.locator(`[data-depot-container="${id}"]`);
 const getTrigger = (page,id) => getContainer(page,id).locator('.depot-trigger');
+// The hero navigation now scrolls to real sections, so switching containers goes through the
+// depot itself: close the open dock (if any), then pick the next container.
 const selectFromNav = async (page,id) => {
-  const link=page.locator(`.depot-nav [data-depot-target="${id}"]:visible`).first();
-  if(await link.count()) return link.click();
-  await page.locator('.depot-explore-toggle').click();
-  await page.locator(`.depot-nav [data-depot-target="${id}"]:visible`).first().click();
+  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state',/^(IDLE|OPEN)$/);
+  if(await page.locator('.depot-content-dock').getAttribute('aria-hidden')==='false') {
+    await page.locator('.depot-dock-close').click();
+    await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','IDLE');
+  }
+  await getTrigger(page,id).click();
 };
 
 async function loaded(page) {
   await page.goto('/');
   await expect(page.locator('.depot-stage')).toBeVisible();
   await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','IDLE');
+  await page.evaluate(()=>document.fonts?.ready);
 }
 
 async function capture(page,file,options={}) {
@@ -65,7 +70,7 @@ test('two-column depot renders seven controls and preserves the complete portfol
   expect(await page.locator('.depot-rail').evaluate(el=>el.getBoundingClientRect().left)).toBeGreaterThan(await page.locator('.depot-intro').evaluate(el=>el.getBoundingClientRect().right));
   const pageStructure=await page.evaluate(()=>({
     renderedSectionCount:document.querySelectorAll('.portfolio-details section').length,
-    preservedIds:['work','about','experience','expertise','state-lab','services','process','contact'].every(id=>!!document.getElementById(id))
+    preservedIds:['work','about','experience','toolkit','state-lab','services','process','contact'].every(id=>!!document.getElementById(id))
   }));
   expect(pageStructure.renderedSectionCount).toBeGreaterThan(8);
   expect(pageStructure.preservedIds).toBeTruthy();
@@ -98,9 +103,9 @@ test('Pulse is the first Work-container project and links to its case study', as
   expect(projectNames).toEqual(['Beautify','Magnet Masala']);
   await page.locator('.depot-content-featured-project a[href="/projects/pulse/?from=depot"]').click();
   await expect(page).toHaveURL(/\/projects\/pulse\/\?from=depot$/);
-  await expect(page.locator('[data-pulse-back]').first()).toHaveAttribute('href','/#depot-work');
+  await expect(page.locator('[data-pulse-back]').first()).toHaveAttribute('href','/?depot=work#top');
   await page.locator('[data-pulse-back]').first().click();
-  await expect(page).toHaveURL(/#depot-work$/);
+  await expect(page).toHaveURL(/\?depot=work#top$/);
   await expect(getContainer(page,'work')).toHaveClass(/is-open/);
 });
 
@@ -245,7 +250,7 @@ test('each container opens its own readable dock content', async ({page}) => {
 
 test('pickup passes through mechanical stages and returns previous container', async ({page}) => {
   await loaded(page);
-  const original=await getContainer(page,'work').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,transform:getComputedStyle(el).transform}});
+  const original=await getContainer(page,'work').evaluate(el=>{const r=el.getBoundingClientRect(),s=document.querySelector('.depot-stage').getBoundingClientRect();return {x:r.x-s.x,y:r.y-s.y,transform:getComputedStyle(el).transform}});
   await page.locator('.hero').evaluate(el=>{
     new MutationObserver(()=>el.dataset.testStates=(el.dataset.testStates||'')+' '+el.dataset.depotState)
       .observe(el,{attributes:true,attributeFilter:['data-depot-state']});
@@ -258,7 +263,7 @@ test('pickup passes through mechanical stages and returns previous container', a
   for(const state of ['MOVING','LOWERING','GRABBING','LIFTING','OPENING','RETURNING']) expect(states).toContain(state);
   await expect(getContainer(page,'work')).not.toHaveClass(/is-selected/);
   await expect(getContainer(page,'about')).toHaveClass(/is-selected/);
-  const returned=await getContainer(page,'work').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,transform:getComputedStyle(el).transform}});
+  const returned=await getContainer(page,'work').evaluate(el=>{const r=el.getBoundingClientRect(),s=document.querySelector('.depot-stage').getBoundingClientRect();return {x:r.x-s.x,y:r.y-s.y,transform:getComputedStyle(el).transform}});
   expect(Math.abs(returned.x-original.x)).toBeLessThan(2);
   expect(Math.abs(returned.y-original.y)).toBeLessThan(2);
   expect(returned.transform).toBe(original.transform);
@@ -267,24 +272,33 @@ test('pickup passes through mechanical stages and returns previous container', a
 test('crane and grip stay aligned with selected container during travel and lift', async ({page}) => {
   await page.setViewportSize({width:1440,height:900});
   await loaded(page);
-  await getTrigger(page,'work').click();
-  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','MOVING');
-  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','LOWERING');
-  const travelDelta=await page.evaluate(()=>{
-    const box=document.querySelector('[data-depot-container="work"] .depot-trigger').getBoundingClientRect();
-    const claw=document.querySelector('.depot-carriage').getBoundingClientRect();
-    return Math.abs((box.left+box.width/2)-(claw.left+claw.width/2));
+  // The whole pick-up is quick (about 1.1s), so the claw position is sampled in the page at the
+  // exact moment the grip closes, and the sequence must finish well inside 1.2s.
+  await page.evaluate(()=>{
+    const hero=document.querySelector('.hero');
+    new MutationObserver(()=>{
+      const state=hero.dataset.depotState;
+      if(state==='GRABBING'&&window.__travelDelta===undefined) {
+        const box=document.querySelector('[data-depot-container="work"] .depot-trigger').getBoundingClientRect();
+        const claw=document.querySelector('.depot-carriage').getBoundingClientRect();
+        window.__travelDelta=Math.abs((box.left+box.width/2)-(claw.left+claw.width/2));
+      }
+      if(state==='MOVING'&&window.__movingAt===undefined) window.__movingAt=performance.now();
+      if(state==='OPEN'&&window.__openAfter===undefined) window.__openAfter=performance.now()-window.__movingAt;
+    }).observe(hero,{attributes:true,attributeFilter:['data-depot-state']});
   });
-  expect(travelDelta).toBeLessThan(6);
-  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','LIFTING');
+  await getTrigger(page,'work').click();
   await expect(getContainer(page,'work')).toHaveClass(/is-open/);
+  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','OPEN');
+  const timing=await page.evaluate(()=>({delta:window.__travelDelta,openAfter:window.__openAfter}));
+  expect(timing.delta).toBeLessThan(6);
+  expect(timing.openAfter).toBeLessThan(1200);
 });
 
 test('resizing during transfer keeps the crane and selected load aligned', async ({page}) => {
   await page.setViewportSize({width:1440,height:900});
   await loaded(page);
   await getTrigger(page,'work').click();
-  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','LIFTING');
   await page.setViewportSize({width:1024,height:768});
   await expect(getContainer(page,'work')).toHaveClass(/is-open/);
   const aligned=await page.evaluate(()=>{
@@ -307,8 +321,8 @@ test('resizing during transfer keeps the crane and selected load aligned', async
 test('rapid selections keep the latest requested container', async ({page}) => {
   await loaded(page);
   await getTrigger(page,'work').click();
-  await selectFromNav(page,'toolkit');
-  await selectFromNav(page,'contact');
+  await getTrigger(page,'toolkit').click();
+  await getTrigger(page,'contact').click();
   await expect(getContainer(page,'contact')).toHaveClass(/is-open/,{timeout:25000});
   await expect(getContainer(page,'work')).not.toHaveClass(/is-selected/);
 });
@@ -327,8 +341,7 @@ test('keyboard, touch, Escape, and reduced motion are supported', async ({page,b
   await expect(page.locator('.depot-content-dock')).toBeHidden();
   await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','IDLE');
   await expect(work).toBeFocused();
-  await page.locator('.depot-explore-toggle').click();
-  await page.locator('.depot-more-links').getByRole('link',{name:'Toolkit'}).focus();
+  await getTrigger(page,'toolkit').focus();
   await page.keyboard.press('Enter');
   await expect(getContainer(page,'toolkit')).toHaveClass(/is-open/);
   await page.keyboard.press('Escape');
@@ -358,10 +371,17 @@ test('keyboard, touch, Escape, and reduced motion are supported', async ({page,b
   await touchContext.close();
 });
 
-test('navigation activates depot containers and real project/contact links are retained', async ({page}) => {
+test('hero navigation links to real sections; depot links still open containers', async ({page}) => {
   test.setTimeout(90000);
   await loaded(page);
-  await page.locator('.depot-shortcuts a[data-depot-target="work"]').click();
+  const shortcuts=await page.locator('.depot-shortcuts a').evaluateAll(links=>links.map(a=>[a.textContent.trim(),a.getAttribute('href')]));
+  const header=await page.locator('.nav-links a').evaluateAll(links=>links.map(a=>[a.textContent.replace(/[↗\s]+$/,'').trim(),a.getAttribute('href')]));
+  expect(shortcuts.map(([label])=>label)).toEqual(['Work','Services','About','Experience','Contact','Resume']);
+  expect(header.map(([label])=>label)).toEqual(['Work','Services','About','Experience','Contact','Resume','Start a project']);
+  for(const [,href] of shortcuts.filter(([,href])=>href.startsWith('#'))) expect(await page.locator(href).count()).toBe(1);
+  await getTrigger(page,'intro').click();
+  await expect(getContainer(page,'intro')).toHaveClass(/is-open/);
+  await page.locator('.depot-dock-content a[data-depot-target="work"]').click();
   await expect(getContainer(page,'work')).toHaveClass(/is-open/);
   await expect(page.locator('.depot-dock-content a[href="https://play.google.com/store/apps/details?id=com.umar.beautify"]')).toHaveCount(1);
   await expect(page.locator('.depot-dock-content a[href="https://magnetmasala.com/"]')).toHaveCount(1);
@@ -370,10 +390,10 @@ test('navigation activates depot containers and real project/contact links are r
   await expect(getContainer(page,'toolkit')).toHaveClass(/is-open/);
   await page.locator('.depot-state-lab').getByRole('button',{name:'Success',exact:true}).click();
   await expect(page.locator('.depot-state-output')).toContainText('action completed');
-  await page.locator('.depot-shortcuts a[data-depot-target="journey"]').click();
+  await selectFromNav(page,'journey');
   await expect(getContainer(page,'journey')).toHaveClass(/is-open/);
   await expect(page.locator('.depot-dock-content')).toContainText('Discover');
-  await page.locator('.depot-shortcuts a[data-depot-target="about"]').click();
+  await selectFromNav(page,'about');
   await expect(page.locator('.depot-dock-content a[href="/assets/Umar-Saeed-Qureshi-Resume.pdf"]')).toHaveCount(1);
   await selectFromNav(page,'contact');
   await expect(page.locator('.depot-dock-content a[href="mailto:umar@umarsaeedqureshi.com"]')).toHaveCount(1);
@@ -440,13 +460,27 @@ test('stage remains within viewport and captures idle plus opened content at eve
 test('captures a representative container return and pickup transition', async ({page}) => {
   await page.setViewportSize({width:1440,height:900});
   await loaded(page);
-  await getTrigger(page,'work').click();
-  await expect(getContainer(page,'work')).toHaveClass(/is-open/);
-  await selectFromNav(page,'about');
+  await getTrigger(page,'intro').click();
+  await expect(getContainer(page,'intro')).toHaveClass(/is-open/);
+  await page.locator('.depot-dock-content a[data-depot-target="work"]').click();
   await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','RETURNING');
-  await expect(getContainer(page,'work')).not.toHaveClass(/is-selected/);
-  await capture(page,path.join('test-results','desktop-1440x900-switch-work-to-about.png'));
-  await expect(getContainer(page,'about')).toHaveClass(/is-open/);
+  await expect(getContainer(page,'intro')).not.toHaveClass(/is-selected/);
+  await capture(page,path.join('test-results','desktop-1440x900-switch-intro-to-work.png'));
+  await expect(getContainer(page,'work')).toHaveClass(/is-open/);
+});
+
+test('a second click or Escape skips the crane animation', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await loaded(page);
+  await getTrigger(page,'work').click();
+  await getTrigger(page,'work').click({force:true});
+  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','OPEN',{timeout:400});
+  await page.locator('.depot-dock-close').click();
+  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','IDLE');
+  await getTrigger(page,'about').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.hero')).toHaveAttribute('data-depot-state','IDLE',{timeout:800});
+  await expect(getContainer(page,'about')).not.toHaveClass(/is-selected/);
 });
 
 test('theme toggle switches between light and dark and remembers the choice', async ({browser}) => {
@@ -542,6 +576,46 @@ test('State Lab recovers from an error, shows an empty state and resets', async 
   await expect(page.locator('.state-control[data-state="idle"]')).toHaveAttribute('aria-pressed','true');
 });
 
+test('hero heading keeps the space in "and websites." at every width', async ({page}) => {
+  for(const width of [320,360,390,768,1024,1440]) {
+    await page.setViewportSize({width,height:800});
+    await loaded(page);
+    await page.waitForTimeout(1300);
+    const text=await page.locator('#hero-title').evaluate(el=>el.innerText.replace(/\s+/g,' ').trim());
+    expect(text,String(width)).toBe('I build Flutter apps and websites.');
+  }
+});
+
+test('no visible text is smaller than 12px', async ({page}) => {
+  for(const url of ['/','/projects/beautify/','/projects/magnet-masala/','/projects/pulse/','/404.html']) for(const width of [390,1440]) {
+    await page.setViewportSize({width,height:900});
+    await page.goto(url);
+    const small=await page.evaluate(()=>{
+      const found=[]; const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      while(walker.nextNode()) {
+        const node=walker.currentNode; if(!node.textContent.trim()) continue;
+        const el=node.parentElement; const style=getComputedStyle(el);
+        if(style.display==='none'||style.visibility==='hidden') continue;
+        let size=parseFloat(style.fontSize); const svg=el.closest('svg');
+        if(svg&&svg.viewBox.baseVal?.width) size*=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+        if(size<11.95) found.push(node.textContent.trim().slice(0,30)+' '+size.toFixed(1));
+      }
+      return found;
+    });
+    expect(small,`${url} ${width}`).toEqual([]);
+  }
+});
+
+test('hidden navigation never takes keyboard focus', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await loaded(page);
+  expect(await page.locator('.site-header').evaluate(el=>el.inert)).toBe(true);
+  await expect(page.locator('.depot-explore-toggle, .depot-more-links')).toHaveCount(0);
+  await page.locator('#services').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0,400);
+  await expect.poll(()=>page.locator('.site-header').evaluate(el=>el.inert)).toBe(false);
+});
+
 test('brief preview mirrors the form as plain text, copies, and is never stored or sent', async ({page}) => {
   const requests=[];
   page.on('request',r=>requests.push(r.url()+(r.postData()||'')));
@@ -557,7 +631,7 @@ test('brief preview mirrors the form as plain text, copies, and is never stored 
   expect(requests.filter(r=>/zebra/i.test(r))).toEqual([]);
 });
 
-for(const url of ['/','/projects/pulse/','/projects/beautify/','/projects/magnet-masala/']) {
+for(const url of ['/','/projects/pulse/','/projects/beautify/','/projects/magnet-masala/','/404.html']) {
   test(`no horizontal overflow, broken local files or script errors: ${url}`, async ({page}) => {
     test.setTimeout(90000);
     const problems=[];
@@ -569,7 +643,7 @@ for(const url of ['/','/projects/pulse/','/projects/beautify/','/projects/magnet
       await page.evaluate(async()=>{ for(let y=0;y<document.documentElement.scrollHeight;y+=700){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,20)); } });
       expect(await page.evaluate(()=>document.documentElement.scrollWidth),String(width)).toBeLessThanOrEqual(width);
     }
-    const anchors=await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!/^depot-/.test(id)&&!document.getElementById(id)));
+    const anchors=await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)));
     expect(anchors).toEqual([]);
     expect(problems).toEqual([]);
   });
