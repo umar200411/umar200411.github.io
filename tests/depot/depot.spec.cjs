@@ -650,12 +650,14 @@ test('one scroll-progress bar, unique view-transition names, GA requested once',
     expect(new Set(names).size,url).toBe(names.length);
     expect(names.length,url).toBeGreaterThan(1);
   }
+  // Count only this page view (an earlier visit above may have requested GA too).
+  await page.goto('/projects/pulse/');
+  gaRequests=0;
   await page.goto('/');
   await page.waitForLoadState('load');
-  await expect.poll(()=>gaRequests,{timeout:6000}).toBeGreaterThan(0);
-  const before=gaRequests;
+  await expect.poll(()=>gaRequests,{timeout:6000}).toBe(1);
   await page.waitForTimeout(1500);
-  expect(gaRequests-before).toBe(0);
+  expect(gaRequests).toBe(1);
   expect(await page.evaluate(()=>document.querySelectorAll('script[src*="googletagmanager"]').length)).toBe(1);
 });
 
