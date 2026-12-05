@@ -1,0 +1,283 @@
+/* ==========================================================================
+   Lab layer: the "precision tech lab" pass. Loaded last on every page.
+
+   Glass, light and motion on top of the existing identity. Everything here is
+   decoration: content never depends on it. Animations only touch transform,
+   opacity and (for reveals and the hero words) filter; they are static with
+   prefers-reduced-motion, lighter on phones, and off on `fx-lite` devices.
+   Pointer effects (tilt, sheen, spinning borders) need a fine pointer.
+   ========================================================================== */
+
+@property --lab-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+:root {
+  --lab-glow: rgba(77, 226, 255, .5);
+  --lab-glow-violet: rgba(143, 128, 255, .45);
+  --lab-rim: rgba(255, 255, 255, .1);
+  --lab-aurora-opacity: 1;
+  --lab-grain-opacity: .045;
+  --lab-sweep: linear-gradient(95deg, #4de2ff 0%, #7c9bff 25%, #b39cff 50%, #7c9bff 75%, #4de2ff 100%);
+  --lab-sweep-lime: linear-gradient(95deg, #c8ff4d 0%, #7ef0c9 25%, #4de2ff 50%, #7ef0c9 75%, #c8ff4d 100%);
+  --lab-hud: rgba(77, 226, 255, .55);
+}
+:root[data-theme="light"] {
+  --lab-glow: rgba(14, 165, 233, .3);
+  --lab-glow-violet: rgba(124, 58, 237, .22);
+  --lab-rim: rgba(255, 255, 255, .95);
+  --lab-aurora-opacity: .6;
+  --lab-grain-opacity: .03;
+  --lab-sweep: linear-gradient(95deg, #0e7490 0%, #4f46e5 25%, #7c3aed 50%, #4f46e5 75%, #0e7490 100%);
+  --lab-sweep-lime: linear-gradient(95deg, #3f6212 0%, #0f766e 25%, #0e7490 50%, #0f766e 75%, #3f6212 100%);
+  --lab-hud: rgba(14, 116, 144, .55);
+}
+
+/* ---------- 1. Aurora, grain and a receding grid ---------- */
+.lab-aurora { position: absolute; z-index: -1; top: 0; right: 0; left: 0; height: min(100%, 980px); overflow: hidden; pointer-events: none; opacity: var(--lab-aurora-opacity); -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent); mask-image: linear-gradient(180deg, #000 35%, transparent); }
+.lab-aurora::before, .lab-aurora::after { content: ""; position: absolute; inset: -30% -25%; will-change: transform; }
+.lab-aurora::before { background: radial-gradient(38% 30% at 22% 32%, rgba(77, 226, 255, .2), transparent 70%), radial-gradient(34% 28% at 72% 22%, rgba(143, 128, 255, .24), transparent 70%); }
+.lab-aurora::after { background: radial-gradient(30% 26% at 58% 64%, rgba(200, 255, 77, .09), transparent 70%), radial-gradient(28% 34% at 88% 58%, rgba(77, 226, 255, .14), transparent 70%); }
+.lab-aurora--break { top: 0; height: 720px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 45%, transparent); mask-image: linear-gradient(180deg, transparent, #000 22%, #000 45%, transparent); }
+:root[data-theme="light"] .lab-aurora::after { background: radial-gradient(30% 26% at 58% 64%, rgba(101, 163, 13, .08), transparent 70%), radial-gradient(28% 34% at 88% 58%, rgba(14, 165, 233, .12), transparent 70%); }
+.state-lab-section, .work-section { isolation: isolate; }
+
+body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-events: none; opacity: var(--lab-grain-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
+
+/* The page grid fades out towards the edges and the hero blueprint recedes into the distance. */
+.portfolio-details::before { -webkit-mask-image: radial-gradient(130% 70% at 50% 0%, #000 20%, rgba(0, 0, 0, .35) 60%, transparent 92%); mask-image: radial-gradient(130% 70% at 50% 0%, #000 20%, rgba(0, 0, 0, .35) 60%, transparent 92%); }
+.depot-blueprint { -webkit-mask-image: radial-gradient(90% 70% at 30% 20%, #000 25%, transparent 85%); mask-image: radial-gradient(90% 70% at 30% 20%, #000 25%, transparent 85%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-aurora::before { animation: lab-aurora-a 28s ease-in-out infinite alternate; }
+  .lab-aurora::after { animation: lab-aurora-b 36s ease-in-out -8s infinite alternate; }
+}
+@keyframes lab-aurora-a { to { transform: translate3d(7%, 5%, 0) rotate(10deg) scale(1.1); } }
+@keyframes lab-aurora-b { to { transform: translate3d(-8%, -4%, 0) rotate(-12deg) scale(1.14); } }
+
+/* Phones: one slow aurora layer in the hero, no section glows, no grain. */
+@media (max-width: 767px) {
+  .lab-aurora::after, .lab-aurora--break { display: none; }
+  .lab-aurora::before { animation-duration: 48s; }
+  body::after { display: none; }
+}
+.fx-lite .lab-aurora::before, .fx-lite .lab-aurora::after { animation: none; }
+.fx-lite body::after { display: none; }
+@media (prefers-reduced-transparency: reduce) { body::after { display: none; } }
+/* Paused while off-screen (lab.js toggles the class). */
+.lab-offscreen .lab-aurora::before, .lab-offscreen .lab-aurora::after, .lab-offscreen .lab-scan, .lab-offscreen .lab-readout-dot { animation-play-state: paused; }
+
+/* ---------- 2. Glass surfaces: a lit 1px rim, a coloured edge glow on hover ---------- */
+/* Cards that already paint their own gradient (service, skill, project and process cards) keep it. */
+:is(.experience-item, .state-demo, .state-architecture, .faq-item, .project-brief,
+    .case-challenges article, .case-feature-grid article, .pulse-feature-card, .pulse-design-principles article,
+    .about-now, .experience-cta, .process-principles li, .next-project-link, .case-results li, .contact-channel,
+    .hero-path:not(.hero-path--client), .testimonial-card) {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, 0) 42%);
+}
+:is(.service-card, .skill-card, .experience-item, .state-demo, .state-architecture, .faq-item, .project-brief,
+    .case-challenges article, .case-feature-grid article, .pulse-feature-card, .pulse-design-principles article,
+    .about-now, .experience-cta, .process-principles li, .next-project-link, .case-results li, .contact-channel,
+    .hero-path, .testimonial-card) { position: relative; }
+:root[data-theme="light"] :is(.experience-item, .state-demo, .state-architecture, .faq-item, .project-brief, .case-challenges article, .case-feature-grid article, .pulse-feature-card, .pulse-design-principles article, .about-now, .experience-cta, .process-principles li, .next-project-link, .case-results li, .contact-channel, .hero-path:not(.hero-path--client), .testimonial-card) {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .55) 60%);
+}
+/* The rim (and, on hover, a turning gradient border) is drawn by ::before, masked to 1px. */
+:is(.service-card, .skill-card, .experience-item, .state-demo, .state-architecture, .faq-item, .project-brief,
+    .case-challenges article, .case-feature-grid article, .pulse-feature-card, .pulse-design-principles article,
+    .about-now, .experience-cta, .process-principles li, .next-project-link, .case-results li, .contact-channel,
+    .hero-path:not(.hero-path--client), .testimonial-card)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--lab-rim), transparent 38%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.service-card, .skill-card, .experience-item, .state-demo, .state-architecture, .case-challenges article, .case-feature-grid article,
+      .pulse-feature-card, .pulse-design-principles article, .about-now, .experience-cta, .process-principles li, .next-project-link,
+      .case-results li, .contact-channel, .hero-path:not(.hero-path--client), .project-card, .testimonial-card):hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, var(--cyan)) 30%, transparent), 0 24px 60px -28px var(--lab-glow), 0 0 50px -30px var(--lab-glow-violet);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.service-card, .skill-card, .experience-item, .state-demo, .state-architecture, .case-challenges article, .case-feature-grid article,
+      .pulse-feature-card, .pulse-design-principles article, .about-now, .experience-cta, .process-principles li, .next-project-link,
+      .case-results li, .contact-channel, .hero-path:not(.hero-path--client), .testimonial-card):hover::before {
+    background: conic-gradient(from var(--lab-angle), transparent 0deg, var(--cyan) 70deg, var(--violet) 140deg, transparent 200deg, var(--lime) 290deg, transparent 360deg);
+    animation: lab-turn 3.2s linear infinite;
+  }
+}
+@keyframes lab-turn { to { --lab-angle: 360deg; } }
+
+/* Frosted panels: the depot dock and the sticky header blur what's behind them. */
+.depot-content-dock { background: linear-gradient(160deg, rgba(14, 20, 40, .82), rgba(7, 10, 22, .9)); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(77, 226, 255, .08); }
+:root[data-theme="light"] .depot-content-dock { background: linear-gradient(160deg, rgba(255, 255, 255, .86), rgba(245, 247, 253, .92)); }
+.site-header { box-shadow: inset 0 -1px 0 var(--line), 0 1px 0 rgba(255, 255, 255, .03); }
+.fx-lite .depot-content-dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(160deg, rgba(14, 20, 40, .97), rgba(7, 10, 22, .98)); }
+:root[data-theme="light"].fx-lite .depot-content-dock { background: linear-gradient(160deg, #fff, #f5f7fd); }
+
+/* ---------- 3. Accent words: a gradient sweep when they come into view ---------- */
+.accent-text, .section-heading h2 em, .depot-intro h1 .hero-accent .w, .contact-section h2 em {
+  color: transparent;
+  background-image: var(--lab-sweep);
+  background-size: 220% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.contact-section h2 em { background-image: var(--lab-sweep-lime); }
+.depot-intro h1 .hero-accent .w + .w { background-position: 40% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-sweep { animation: lab-sweep 2.6s cubic-bezier(.45, .05, .25, 1) 1 both; }
+  .depot-intro h1 .hero-accent .w { animation: lab-word .9s var(--depot-ease, ease) calc(.05s + var(--i, 0) * .06s) both, lab-sweep 2.6s cubic-bezier(.45, .05, .25, 1) 1s 1 both; }
+}
+@keyframes lab-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+/* Mono eyebrows are decoded by lab.js; this keeps their width steady meanwhile. */
+.lab-decoding { font-variant-numeric: tabular-nums; }
+
+/* ---------- Hero entrance: the headline and intro copy are painted at once ---------- */
+/* (Opacity is never animated on them, so the largest paint is not held back.) */
+@media (prefers-reduced-motion: no-preference) {
+  .depot-intro > h1, .depot-intro > .depot-intro-copy { animation: none; }
+  .depot-intro h1 .w { animation: lab-word .9s var(--depot-ease, ease) calc(.05s + var(--i, 0) * .06s) both; }
+}
+@keyframes lab-word { from { transform: translateY(.28em); filter: blur(8px); } }
+
+/* ---------- Section reveals: staggered fade-up, slightly blurred to sharp ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(6px); transition: opacity .75s var(--ease), transform .85s var(--ease), filter .75s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
+  .js .reveal.in-view { opacity: 1; transform: none; filter: none; }
+  .js .reveal h2, .js h2.reveal { clip-path: none; transform: none; }
+  .js .reveal.in-view h2 { clip-path: none; }
+  .js .skill-card.reveal.in-view, .js .service-card.reveal.in-view { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+}
+@media (max-width: 767px) { .js .reveal { filter: none; } }
+.fx-lite .js .reveal, .fx-lite.js .reveal { filter: none; }
+@media print { .js .reveal { opacity: 1 !important; transform: none !important; filter: none !important; } }
+
+/* ---------- 4. Mockups: pointer tilt (max ~6°), a sheen on hover, orbiting chips ---------- */
+.project-phone { transform: perspective(1100px) rotateX(var(--lab-rx, 0deg)) rotateY(var(--lab-ry, 0deg)) translateY(calc(var(--phone-shift, 24px) - 24px)) rotate(calc(-5deg + var(--phone-tilt, 3deg))); transition: transform .45s var(--ease); }
+.browser-preview, .case-browser-frame { transform: perspective(1400px) rotateX(var(--lab-rx, 0deg)) rotateY(var(--lab-ry, 0deg)); transition: transform .45s var(--ease), opacity .3s ease; }
+.pulse-project-art--compact img { transform: perspective(900px) rotateX(var(--lab-rx, 0deg)) rotateY(var(--lab-ry, 0deg)) rotate(3deg); transition: transform .45s var(--ease); }
+.case-phone-frame[data-lab-tilt] img, .concept-phone[data-lab-tilt] { transform: perspective(1100px) rotateX(var(--lab-rx, 0deg)) rotateY(var(--lab-ry, 0deg)) rotate(var(--lab-base-rotate, 0deg)); transition: transform .45s var(--ease); }
+.pulse-hero-visual .concept-phone[data-lab-tilt] { --lab-base-rotate: 4deg; }
+
+.phone-screen, .browser-preview, .case-browser-frame { position: relative; }
+.phone-screen::after, .browser-preview::after, .case-browser-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .28) 48%, rgba(255, 255, 255, .06) 54%, transparent 64%);
+  opacity: 0;
+  transform: translateX(-110%);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.project-card, .case-hero, .case-web-previews):hover :is(.phone-screen, .browser-preview, .case-browser-frame)::after { animation: lab-sheen 1.1s cubic-bezier(.3, .6, .3, 1) both; }
+}
+@keyframes lab-sheen { 0% { opacity: 0; transform: translateX(-110%); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateX(110%); } }
+
+.lab-chip { position: absolute; z-index: 3; display: none; padding: 7px 11px; border: 1px solid var(--glass-line, rgba(255, 255, 255, .14)); border-radius: 999px; color: var(--text); background: var(--glass-bg, rgba(10, 14, 28, .7)); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6), inset 0 1px 0 var(--lab-rim); font: 500 12px/1 var(--mono); letter-spacing: .04em; pointer-events: none; }
+@media (min-width: 640px) {
+  .lab-chip { display: inline-block; }
+  .project-media--beautify .lab-chip--a { bottom: 26%; left: 7%; }
+  .project-media--beautify .lab-chip--b { top: 40%; right: 6%; }
+  .project-media--magnet .lab-chip--a { top: 9%; left: 7%; }
+  .project-media--magnet .lab-chip--b { top: 16%; right: 9%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-chip--a { animation: lab-orbit 9s ease-in-out infinite; }
+  .lab-chip--b { animation: lab-orbit 11s ease-in-out -4s infinite reverse; }
+  .project-art-chip { animation: lab-orbit 12s ease-in-out -2s infinite; }
+}
+@keyframes lab-orbit { 0%, 100% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(6px, -8px, 0); } 50% { transform: translate3d(0, -12px, 0); } 75% { transform: translate3d(-6px, -6px, 0); } }
+
+/* ---------- 5. Depot HUD: corner brackets, a status readout, a scan line, a glow ---------- */
+.lab-hud { position: absolute; z-index: 16; inset: 12px; pointer-events: none; }
+.lab-hud i { position: absolute; width: 18px; height: 18px; border: 0 solid var(--lab-hud); }
+.lab-hud i:nth-child(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 6px; }
+.lab-hud i:nth-child(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; border-top-right-radius: 6px; }
+.lab-hud i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 6px; }
+.lab-hud i:nth-child(4) { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 6px; }
+.lab-readout { position: absolute; z-index: 16; bottom: 18px; left: 24px; display: inline-flex; align-items: center; gap: 8px; margin: 0; color: rgba(238, 241, 251, .78); font: 500 12px/1 var(--depot-font-mono, var(--mono)); letter-spacing: .12em; pointer-events: none; }
+:root[data-theme="light"] .lab-readout { color: #3b4357; }
+.lab-readout-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+:root[data-theme="light"] .lab-readout-dot { background: #4d7c0f; box-shadow: 0 0 8px rgba(77, 124, 15, .6); }
+.depot-busy .lab-readout-dot { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+@media (prefers-reduced-motion: no-preference) { .depot-busy .lab-readout-dot { animation: lab-blink .5s steps(2) infinite; } }
+@keyframes lab-blink { 50% { opacity: .25; } }
+.depot-content-open .lab-readout { opacity: .9; }
+@media (max-width: 900px) { .lab-readout { bottom: 14px; left: 16px; } .lab-hud { inset: 8px; } }
+
+.depot-floor::after { display: none; }
+.lab-scan { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 46%, rgba(77, 226, 255, .06) 49.2%, rgba(77, 226, 255, .55) 50%, transparent 50.4%); transform: translate3d(0, -50%, 0); opacity: .9; }
+:root[data-theme="light"] .lab-scan { background: linear-gradient(180deg, transparent 46%, rgba(14, 116, 144, .05) 49.2%, rgba(14, 116, 144, .45) 50%, transparent 50.4%); }
+@media (prefers-reduced-motion: no-preference) { .lab-scan { animation: lab-scan 6.5s cubic-bezier(.45, .05, .35, 1) 1.2s infinite; } }
+@keyframes lab-scan { 0% { transform: translate3d(0, -50%, 0); opacity: 0; } 12% { opacity: .9; } 70% { opacity: .9; } 100% { transform: translate3d(0, 50%, 0); opacity: 0; } }
+.fx-lite .lab-scan { animation: none; opacity: 0; }
+
+.depot-container.is-selected::after { opacity: 1; right: -6%; left: -6%; bottom: -30%; height: 40%; background: radial-gradient(closest-side, color-mix(in srgb, var(--container-color) 70%, white 10%), color-mix(in srgb, var(--container-color) 25%, transparent) 55%, transparent); filter: blur(2px); }
+@media (prefers-reduced-motion: no-preference) { .depot-container.is-open::after { animation: lab-pulse 2.4s ease-in-out infinite alternate; } }
+@keyframes lab-pulse { to { opacity: .55; transform: scale(.92); } }
+
+/* ---------- 6. One glowing scroll-progress line at the very top ---------- */
+.scroll-progress, body > .scroll-progress, html.gsap body > .scroll-progress { position: fixed; z-index: 150; top: 0; right: 0; bottom: auto; left: 0; display: block; height: 2px; overflow: visible; pointer-events: none; }
+.scroll-progress span { height: 2px; background: linear-gradient(90deg, var(--cyan), var(--violet) 55%, var(--lime)); box-shadow: 0 0 12px var(--lab-glow), 0 0 3px var(--lab-glow); will-change: transform; }
+
+/* ---------- 7. Buttons: press ripple (magnetic pull lives in animations.js) ---------- */
+.lab-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
+.lab-ripple { position: absolute; z-index: 0; width: var(--lab-ripple-size); height: var(--lab-ripple-size); margin: calc(var(--lab-ripple-size) / -2) 0 0 calc(var(--lab-ripple-size) / -2); border-radius: 50%; background: currentColor; opacity: .22; pointer-events: none; transform: scale(0); animation: lab-ripple .6s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes lab-ripple { to { opacity: 0; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .lab-ripple { display: none; } }
+
+/* ---------- 8. Page transitions (View Transitions API, with a plain fade elsewhere) ---------- */
+@view-transition { navigation: auto; }
+[data-vt-title="beautify"] { view-transition-name: vt-beautify-title; }
+[data-vt-title="magnet-masala"] { view-transition-name: vt-magnet-title; }
+[data-vt-title="pulse"] { view-transition-name: vt-pulse-title; }
+[data-vt-media="beautify"] { view-transition-name: vt-beautify-media; }
+[data-vt-media="magnet-masala"] { view-transition-name: vt-magnet-media; }
+[data-vt-media="pulse"] { view-transition-name: vt-pulse-media; }
+[hidden] [data-vt-title], [hidden] [data-vt-media], [hidden][data-vt-title], [hidden][data-vt-media] { view-transition-name: none; }
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22, .8, .25, 1); }
+::view-transition-old(root) { animation: lab-vt-out .22s ease-in both; }
+::view-transition-new(root) { animation: lab-vt-in .32s ease-out both; }
+@keyframes lab-vt-out { to { opacity: 0; } }
+@keyframes lab-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@media (prefers-reduced-motion: no-preference) { .vt-fallback body { animation: lab-page-in .3s ease-out both; } }
+@keyframes lab-page-in { from { opacity: .2; } }
+
+/* ---------- 9. Command palette (Ctrl K / ⌘K) ---------- */
+.lab-palette-hint { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--muted); background: transparent; font: 500 12px/1 var(--mono); letter-spacing: .06em; }
+.lab-palette-hint:hover { color: var(--text); border-color: color-mix(in srgb, var(--lime) 50%, transparent); }
+kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px; font: 500 12px/1 var(--mono); }
+.lab-palette { width: min(560px, calc(100% - 32px)); max-height: min(70vh, 560px); margin: 12vh auto auto; padding: 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 20px; color: var(--text); background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(77, 226, 255, .08), inset 0 1px 0 var(--lab-rim); }
+.lab-palette::backdrop { background: rgba(3, 5, 12, .55); }
+:root[data-theme="light"] .lab-palette::backdrop { background: rgba(15, 23, 42, .25); }
+.lab-palette-input { display: block; width: 100%; padding: 18px 20px; border: 0; border-bottom: 1px solid var(--line); outline: none; color: var(--text); background: transparent; font: 500 17px/1.3 var(--body); }
+.lab-palette-input::placeholder { color: var(--muted); }
+.lab-palette-list { max-height: calc(min(70vh, 560px) - 100px); margin: 0; padding: 8px; overflow-y: auto; list-style: none; }
+.lab-palette-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border-radius: 12px; cursor: pointer; }
+.lab-palette-list li span { color: var(--muted); font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.lab-palette-list li[aria-selected="true"] { background: var(--surface-strong); box-shadow: inset 2px 0 0 var(--lime); }
+.lab-palette-empty { padding: 18px 20px; color: var(--muted); }
+.lab-palette-foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); font: 500 12px/1 var(--mono); }
+.footer-base { flex-wrap: wrap; gap: 12px 20px; }
+
+/* ---------- Nothing waits on an animation to become visible ---------- */
+/* The hero's original entrance faded in from opacity 0; it now only slides (same name, so this
+   later definition replaces the earlier keyframes). The workspace and bar simply appear. */
+@keyframes depot-rise { from { transform: translateY(18px); } }
+@keyframes depot-fade { from { opacity: 1; } }

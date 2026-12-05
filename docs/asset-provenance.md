@@ -24,3 +24,16 @@ Acquisition date for the assets in this file: **2026-10-11**. Screenshots are st
 - Token Talent screenshots came from the official ESS page’s image assets. They are presented as company product screens, not as proof that Umar personally built every screen.
 - Magnet Masala’s current storefront supports a basket and sends order continuation to WhatsApp. That wording was checked against the live homepage/catalog and the actual basket drawer.
 
+## December 2026 refresh
+
+- The Zamindar Tech and Token Talent images listed above were removed from the site and the repository because reuse permission was never confirmed. The Experience section now uses line drawings made for this site, labelled as illustrations. The originals remain in Git history if approval arrives.
+- `assets/illustrations/pulse-today.svg` and `pulse-living-sky.svg` were drawn for this site. They are concept art, labelled "not a screenshot" wherever they appear.
+- `assets/projects/magnet-masala/home-phone-{390,640}.webp` were captured from the live store on 30 November 2026 and replace the phone image that was cropped at the right edge.
+- `assets/character-still-1200.webp` and `character-portrait.webp` are smaller exports of the existing `character-still.webp`.
+- `assets/projects/beautify/*-280.webp` are smaller exports of the existing Google Play screenshots.
+- Space Grotesk, Inter and JetBrains Mono are self-hosted under the SIL Open Font License; licence texts are in `assets/fonts/`.
+
+## 5 December 2026
+
+- `assets/character-still-{480,800,1200,1672}.{webp,avif}` are resized exports of `character-still.png` for the hero `srcset` (the 1672 px file is the full-size original). Made with Pillow; no new artwork.
+- The Beautify Google Play screenshots are only 414 × 896 at the source (`=s0` on the Play CDN returns the same size), and the Discover screenshot is already cropped on its left edge in the store listing itself. The site now shows each screenshot whole (`object-fit: contain`); a fresh, uncropped capture from the app at 2× would fix the edge. See the TODO in `index.html`.

@@ -11,7 +11,7 @@
     /* Runs before first paint: applies the saved or system theme, enables reveal styling, and picks an effects tier. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -20,11 +20,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -45,12 +42,13 @@
   <meta name="twitter:image:alt" content="Magnet Masala case study: an online store for a Pakistani spice brand">
   <link rel="canonical" href="https://umarsaeedqureshi.com/projects/magnet-masala/">
   <link rel="icon" href="../../favicon.ico" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
   <link rel="preload" as="image" type="image/webp" href="../../assets/projects/magnet-masala/home-desktop.webp" fetchpriority="high">
-  <link rel="stylesheet" href="../../site.css?v=20261109-4">
-  <link rel="stylesheet" href="../../case-study.css?v=20261109-4">
+  <link rel="stylesheet" href="../../site.css?v=20261206-2">
+  <link rel="stylesheet" href="../../case-study.css?v=20261206-2">
+  <link rel="stylesheet" href="../../refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="../../lab.css?v=20261206-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -71,7 +69,7 @@
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="Umar Saeed Qureshi, home">umar<span class="brand-spark" aria-hidden="true">✳</span><small>DEV / DESIGN / SHIP</small></a>
       <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-        <a href="/#work">Projects</a><a href="/#services">Services</a><a href="/#process">Process</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#faq">FAQ</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
         <a href="/#contact" class="nav-contact">Start a project <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z"/></svg></button><button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span></button></div>
@@ -84,14 +82,14 @@
         <div data-reveal class="case-hero-copy reveal">
           <a class="case-back" href="/#work">← Back to projects</a>
           <span class="section-kicker"><span class="kicker-dot"></span> PROJECT 002 / RESPONSIVE E-COMMERCE WEBSITE</span>
-          <h1 id="case-title">Magnet Masala <span>An online store for a Pakistani spice brand.</span></h1>
+          <h1 id="case-title" data-vt-title="magnet-masala">Magnet Masala <span>An online store for a Pakistani spice brand.</span></h1>
           <p>Shoppers browse the spices, choose a pack size, fill a basket and send the order over WhatsApp, on a phone or a laptop.</p>
           <div class="case-tags"><span>Responsive Web</span><span>E-commerce</span><span>Product Catalog</span><span>WhatsApp Ordering</span></div>
-          <div class="case-actions"><a class="button button-lime magnetic" href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Visit Live Website <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
+          <div class="case-actions"><a class="button button-lime" data-magnetic href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Visit Live Website <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
         </div>
         <div data-reveal class="case-web-previews reveal">
-          <figure class="case-browser-frame"><div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><b>magnetmasala.com</b></div><img src="../../assets/projects/magnet-masala/home-desktop.webp" width="1440" height="900" fetchpriority="high" decoding="async" alt="Magnet Masala homepage on a desktop screen."><figcaption>DESKTOP / HOMEPAGE</figcaption></figure>
-          <figure class="case-mobile-frame"><img src="../../assets/projects/magnet-masala/home-mobile.webp" width="390" height="844" loading="lazy" decoding="async" alt="Magnet Masala homepage on a phone."><figcaption>MOBILE / 390 PX</figcaption></figure>
+          <figure class="case-browser-frame" data-vt-media="magnet-masala" data-lab-tilt><div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><b>magnetmasala.com</b></div><img src="../../assets/projects/magnet-masala/home-desktop.webp" width="1440" height="900" fetchpriority="high" decoding="async" alt="Magnet Masala homepage on a desktop screen."><figcaption>DESKTOP / HOMEPAGE</figcaption></figure>
+          <figure class="case-mobile-frame"><img src="../../assets/projects/magnet-masala/home-phone-390.webp" width="390" height="844" loading="lazy" decoding="async" alt="Magnet Masala homepage on a phone."><figcaption>MOBILE / 390 PX</figcaption></figure>
         </div>
       </div>
     </section>
@@ -100,6 +98,13 @@
       <div class="container case-two-column">
         <div><span class="section-kicker"><span class="kicker-dot"></span> OVERVIEW</span><h2 id="overview-title">A clear path from browsing to ordering.</h2></div>
         <div class="case-prose"><p>The store sells recipe blends, everyday spices, quick seasonings and bundles. Customers browse the catalog, open a product, pick a pack size and add it to their basket.</p><p>Checkout happens on WhatsApp: the site writes the order message, and delivery details and confirmation are sorted out in the chat. There's no card payment on the site.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="problem-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> THE PROBLEM</span><h2 id="problem-title">Selling online without a card checkout.</h2></div>
+        <div class="case-prose"><p>The brand wanted people to browse its spices and order online, but orders and delivery are confirmed by chat, not paid for on the site.</p><p>So the store had to feel like a proper shop right up to the basket, then hand over a clean, complete order on WhatsApp instead of a payment page.</p><!-- TODO(umar): add who the client is and how they took orders before, if you can share it. --></div>
       </div>
     </section>
 
@@ -128,12 +133,24 @@
       </div>
     </section>
 
+    <section class="case-section case-section--tint" aria-labelledby="challenges-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> KEY CHALLENGES &amp; DECISIONS</span><h2 id="challenges-title">The tricky parts.</h2><p>What made this harder than it looks, and what I decided.</p></div>
+        <div class="case-challenges">
+          <article><span>01</span><h3>Ordering without a payment gateway</h3><p class="case-challenge"><b>Challenge</b> Customers expect a checkout. Without one, a "message us" button loses the order details.</p><p class="case-decision"><b>Decision</b> The basket becomes a ready-made WhatsApp order message, so the shop gets the order in one go and confirms delivery in the chat.</p></article>
+          <article><span>02</span><h3>Pack sizes per product</h3><p class="case-challenge"><b>Challenge</b> The same spice comes in different pack sizes, and not every product has every size.</p><p class="case-decision"><b>Decision</b> Each product shows the pack sizes it actually comes in, so shoppers pick one before it goes in the basket.</p></article>
+          <article><span>03</span><h3>A big catalogue on a small screen</h3><p class="case-challenge"><b>Challenge</b> Recipe blends, everyday spices, seasonings and bundles are a lot to scan on a phone.</p><p class="case-decision"><b>Decision</b> Categories, search and a basket drawer that work the same on phones and desktops.</p></article>
+          <!-- TODO(umar): replace or extend these with the decisions you actually made in code (framework, how the cart is stored, how the WhatsApp message is built). -->
+        </div>
+      </div>
+    </section>
+
     <section class="case-section case-section--dark" aria-labelledby="responsive-title">
       <div class="container">
         <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> ON EVERY SCREEN</span><h2 id="responsive-title">Built for phones and desktops.</h2><p>The catalog and the basket on desktop.</p></div>
         <div class="case-screenshot-grid case-screenshot-grid--web">
           <figure><img src="../../assets/projects/magnet-masala/shop-desktop.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Magnet Masala desktop catalog showing product categories and spice product cards."><figcaption><span>01 / PRODUCT CATALOG</span><strong>Browse categories and products.</strong></figcaption></figure>
-          <figure><img src="../../assets/projects/magnet-masala/basket-desktop.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Magnet Masala desktop homepage with the empty basket drawer open."><figcaption><span>02 / BASKET REVIEW</span><strong>Review the basket before continuing.</strong></figcaption></figure>
+          <figure><img src="../../assets/projects/magnet-masala/basket-desktop.webp" width="1440" height="757" loading="lazy" decoding="async" alt="Magnet Masala desktop homepage with the empty basket drawer open."><figcaption><span>02 / BASKET REVIEW</span><strong>Review the basket before continuing.</strong></figcaption></figure>
         </div>
       </div>
     </section>
@@ -145,22 +162,35 @@
       </div>
     </section>
 
-    <section class="case-section case-section--tint" aria-labelledby="delivery-title">
+    <section class="case-section" aria-labelledby="results-title">
       <div class="container case-two-column">
-        <div><span class="section-kicker"><span class="kicker-dot"></span> OUTCOME</span><h2 id="delivery-title">Live at magnetmasala.com.</h2></div>
-        <div class="case-prose"><p>Anyone can visit the store, browse the catalog and send an order on WhatsApp.</p><a class="button button-dark magnetic" href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Open Magnet Masala <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+        <div><span class="section-kicker"><span class="kicker-dot"></span> RESULTS</span><h2 id="results-title">Live at magnetmasala.com.</h2></div>
+        <div class="case-prose">
+          <ul class="case-results"><li><strong>Live</strong><span>At magnetmasala.com</span></li><li><strong>5 steps</strong><span>From the homepage to a sent order</span></li><li><strong>Any screen</strong><span>Phones, tablets and desktops</span></li></ul>
+          <!-- TODO(umar): add real outcomes if the client agrees: orders per week, visits, or a quote from the owner. -->
+        </div>
       </div>
     </section>
-    <section class="case-closing case-closing--magnet"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> NEED A WEBSITE?</span><h2>Let's build something<br>that works as well as it <em>looks.</em></h2><a class="button button-lime magnetic" href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+
+    <section class="case-section case-section--tint" aria-labelledby="code-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> CODE</span><h2 id="code-title">Read the code.</h2></div>
+        <div class="case-prose"><p>My public projects and commits are on GitHub.</p><!-- TODO(umar): link the magnet-masala repository or a short code sample (for example the booking or basket logic) here, e.g. <a href="https://github.com/umar200411/REPO">…</a>. If the repo is private, say "Code sample available on request". --><a class="button button-dark" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">My GitHub <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+    <section class="case-closing case-closing--magnet"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> NEED A WEBSITE?</span><h2>Let's build something<br>that works as well as it <em>looks.</em></h2><a class="button button-lime" data-magnetic href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+    <nav class="next-project container" aria-label="Next project">
+      <a class="next-project-link" href="/projects/pulse/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title="pulse">Pulse</strong><small>An all-in-one app for students, in development</small></a>
+    </nav>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="Back to portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
-  <script src="../../script.js?v=20261109-4" defer></script>
-  <script src="../../effects.js?v=20261109-4" defer></script>
+  <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="umar, portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
+  <script src="../../script.js?v=20261206-2" defer></script>
+  <script src="../../effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="../../animations.js?v=20261109-4" defer></script>
+  <script src="../../animations.js?v=20261206-2" defer></script>
+  <script src="../../lab.js?v=20261206-2" defer></script>
 </body>
 </html>

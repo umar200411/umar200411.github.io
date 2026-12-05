@@ -11,7 +11,7 @@
     /* Runs before first paint: applies the saved or system theme, enables reveal styling, and picks an effects tier. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -20,11 +20,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -45,11 +42,12 @@
   <meta name="twitter:image:alt" content="Pulse case study: an all-in-one app for students, in development">
   <link rel="canonical" href="https://umarsaeedqureshi.com/projects/pulse/">
   <link rel="icon" href="../../favicon.ico" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../site.css?v=20261109-4">
-  <link rel="stylesheet" href="../../case-study.css?v=20261109-4">
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
+  <link rel="stylesheet" href="../../site.css?v=20261206-2">
+  <link rel="stylesheet" href="../../case-study.css?v=20261206-2">
+  <link rel="stylesheet" href="../../refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="../../lab.css?v=20261206-2">
   <title>Pulse Case Study | Umar Saeed Qureshi</title>
 </head>
 <body class="case-study-page pulse-case-page">
@@ -60,7 +58,7 @@
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="Umar Saeed Qureshi, home">umar<span class="brand-spark" aria-hidden="true">✳</span><small>DEV / DESIGN / SHIP</small></a>
       <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-        <a href="/#work">Projects</a><a href="/#services">Services</a><a href="/#process">Process</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#faq">FAQ</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
         <a href="/#contact" class="nav-contact">Start a project <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z"/></svg></button><button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span></button></div>
@@ -75,17 +73,16 @@
         <div class="pulse-hero-copy">
           <a class="pulse-back-link" data-pulse-back href="/#work">← Back to projects</a>
           <span class="pulse-eyebrow">01 / FLUTTER · MOBILE · PRODUCTIVITY</span>
-          <h1 id="pulse-title">Pulse <span>Productivity that feels alive.</span></h1>
+          <h1 id="pulse-title" data-vt-title="pulse">Pulse <span>Productivity that feels alive.</span></h1>
           <p class="pulse-hero-summary">Pulse brings planning, studying, classes, money, wellness and prayer times into one app for students.</p>
           <p class="pulse-tagline">Your day. Your routines. Your progress.</p>
           <div class="pulse-hero-meta"><span>DEVELOPMENT · PRODUCT DESIGN · UI/UX</span><span>FOR STUDENTS</span><span>IN DEVELOPMENT</span></div>
           <div class="pulse-hero-actions"><a class="pulse-button pulse-button--primary" href="#features">See the features <span aria-hidden="true">↓</span></a><a class="pulse-button pulse-button--secondary" href="mailto:umar@umarsaeedqureshi.com?subject=Pulse%20product%20inquiry">Ask about Pulse <span aria-hidden="true">↗</span></a></div>
         </div>
-        <div class="pulse-hero-visual" data-pulse-media-slot="dashboard" role="img" aria-label="Pulse preview. Screenshots coming soon.">
-          <span class="pulse-visual-topline">PULSE / PRODUCT PREVIEW</span>
+        <div class="pulse-hero-visual" data-pulse-media-slot="dashboard">
           <div class="pulse-placeholder-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="pulse-visual-message"><span>SCREENSHOTS COMING SOON</span><strong>The app is still<br>being built.</strong><small>I'll add real screens here soon.</small></div>
-          <span class="pulse-visual-caption">PULSE / IN DEVELOPMENT</span>
+          <figure class="concept-phone" data-vt-media="pulse" data-lab-tilt><img src="../../assets/illustrations/pulse-today.svg" width="300" height="620" fetchpriority="high" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes, a study session and prayer times."></figure>
+          <span class="pulse-visual-caption">CONCEPT ILLUSTRATION / NOT A SCREENSHOT</span>
         </div>
       </div>
     </section>
@@ -131,56 +128,78 @@
       </div>
     </section>
 
+    <section class="pulse-section" aria-labelledby="challenges-title">
+      <div class="container">
+        <div class="pulse-section-heading"><span class="pulse-section-kicker">05 / KEY CHALLENGES &amp; DECISIONS</span><h2 id="challenges-title">Keeping ten tools from feeling like ten apps.</h2><p>The design decisions so far. Technical write-ups will follow once the first version ships.</p></div>
+        <div class="case-challenges">
+          <article><span>01</span><h3>One place to start the day</h3><p class="case-challenge"><b>Challenge</b> Planner, studying, classes, money, wellness and prayer times could easily turn into a maze of tabs.</p><p class="case-decision"><b>Decision</b> Everything feeds a single Today dashboard, so the next thing to do is always on the first screen.</p></article>
+          <article><span>02</span><h3>Groups that teachers control</h3><p class="case-challenge"><b>Challenge</b> Class groups need to be easy to join without letting anyone wander in.</p><p class="case-decision"><b>Decision</b> Students join with a code and a request; the teacher approves them, can name student admins, and always has the final say.</p></article>
+          <article><span>03</span><h3>A dashboard that feels alive</h3><p class="case-challenge"><b>Challenge</b> Planning apps often look like spreadsheets, and nobody wants to open a spreadsheet first thing in the morning.</p><p class="case-decision"><b>Decision</b> Living Sky: the dashboard background follows the time of day, with weather effects planned for later.</p></article>
+          <!-- TODO(umar): add the state management choice (GetX? Provider? BLoC?) and the backend once they're settled, with one line on why. -->
+        </div>
+      </div>
+    </section>
+
     <section class="pulse-section pulse-living-sky" aria-labelledby="living-sky-title">
       <div class="container pulse-living-grid">
-        <div class="pulse-living-copy"><span class="pulse-section-kicker">05 / SIGNATURE EXPERIENCE</span><h2 id="living-sky-title">Living Sky: a dashboard that moves with the time of day.</h2><p>Living Sky is the idea behind the Pulse dashboard: a sky that follows the time of day, and the weather where it's available.</p><p>Think of a sun and moon that move across the screen, colours that shift from day to night, drifting clouds, stars and mountains in the distance. Weather effects are still on the to-do list.</p><span class="pulse-inline-status">IN PROGRESS</span></div>
-        <div class="pulse-living-placeholder" data-pulse-media-slot="livingSky" role="img" aria-label="Living Sky preview, coming soon."><span>PREVIEW COMING SOON</span><strong>Living Sky</strong><small>Illustration, not a screenshot</small></div>
+        <div class="pulse-living-copy"><span class="pulse-section-kicker">06 / SIGNATURE EXPERIENCE</span><h2 id="living-sky-title">Living Sky: a dashboard that moves with the time of day.</h2><p>Living Sky is the idea behind the Pulse dashboard: a sky that follows the time of day, and the weather where it's available.</p><p>Think of a sun and moon that move across the screen, colours that shift from day to night, drifting clouds, stars and mountains in the distance. Weather effects are still on the to-do list.</p><span class="pulse-inline-status">IN PROGRESS</span></div>
+        <figure class="pulse-living-placeholder pulse-living-art" data-pulse-media-slot="livingSky"><img src="../../assets/illustrations/pulse-living-sky.svg" width="800" height="500" loading="lazy" decoding="async" alt="Concept illustration of Living Sky: the sun sets behind layered mountains, then the moon and stars appear."><figcaption>CONCEPT ILLUSTRATION / NOT A SCREENSHOT</figcaption></figure>
       </div>
     </section>
 
     <section class="pulse-section" aria-labelledby="design-title">
       <div class="container">
-        <div class="pulse-section-heading"><span class="pulse-section-kicker">06 / DESIGN</span><h2 id="design-title">Designed to stay out of the way.</h2><p>Clear layouts and gentle motion, so planning your day feels easy instead of like another chore.</p></div>
+        <div class="pulse-section-heading"><span class="pulse-section-kicker">07 / DESIGN</span><h2 id="design-title">Designed to stay out of the way.</h2><p>Clear layouts and gentle motion, so planning your day feels easy instead of like another chore.</p></div>
         <div class="pulse-design-principles"><article><span>01</span><h3>Calm by default</h3><p>Soft colours, plenty of space and nothing shouting for attention.</p></article><article><span>02</span><h3>Clear next steps</h3><p>The most important thing on the screen is always the easiest to see.</p></article><article><span>03</span><h3>Motion with purpose</h3><p>Smooth transitions and small animations that confirm what you just did.</p></article><article><span>04</span><h3>Consistent themes</h3><p>Light and dark modes that feel like the same app.</p></article></div>
-        <div class="pulse-screen-gallery" aria-label="Pulse screens, coming soon">
+        <div class="pulse-screen-gallery" aria-label="Pulse screens" hidden>
           <div class="pulse-screen-placeholder" data-pulse-media-slot="dashboard"><span>COMING SOON</span><strong>Today Dashboard</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="learning"><span>COMING SOON</span><strong>Learning</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="planner"><span>COMING SOON</span><strong>Planner</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="academics"><span>COMING SOON</span><strong>Academics</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="academicGroups"><span>COMING SOON</span><strong>Academic Groups</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="progress"><span>COMING SOON</span><strong>Progress</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="settings"><span>COMING SOON</span><strong>Settings</strong></div><div class="pulse-screen-placeholder" data-pulse-media-slot="namaz"><span>COMING SOON</span><strong>Namaz</strong></div>
         </div>
-        <p class="pulse-media-caption">Real screenshots will go here as each part of the app is ready.</p>
+        <p class="pulse-media-caption">Real screenshots will join this page as each part of the app is ready. The two drawings above show the idea, not the app.</p>
       </div>
     </section>
 
     <section class="pulse-section pulse-section--dark" aria-labelledby="technical-title">
       <div class="container pulse-two-column">
-        <div><span class="pulse-section-kicker">07 / TECH</span><h2 id="technical-title">Built with Flutter and Dart.</h2></div>
+        <div><span class="pulse-section-kicker">08 / TECH</span><h2 id="technical-title">Built with Flutter and Dart.</h2></div>
         <div class="pulse-prose"><p>Pulse is built with Flutter and Dart. I'm doing the development, the product design and the UI/UX.</p><div class="pulse-confirmed-stack"><span>FLUTTER</span><span>DART</span></div><div class="pulse-evidence-note"><strong>More technical detail soon.</strong><p>I'll write up the architecture, backend and state management once the first version ships.</p></div></div>
       </div>
     </section>
 
     <section class="pulse-section pulse-section--tint" aria-labelledby="journey-title">
       <div class="container">
-        <div class="pulse-section-heading"><span class="pulse-section-kicker">08 / DEVELOPMENT JOURNEY</span><h2 id="journey-title">Building Pulse, one piece at a time.</h2><p>Roughly the order I'm working in.</p></div>
+        <div class="pulse-section-heading"><span class="pulse-section-kicker">09 / DEVELOPMENT JOURNEY</span><h2 id="journey-title">Building Pulse, one piece at a time.</h2><p>Roughly the order I'm working in.</p></div>
         <ol class="pulse-journey-grid"><li><span>01</span><strong>Work out what students actually need</strong></li><li><span>02</span><strong>Shape the first version</strong></li><li><span>03</span><strong>Build the core features</strong></li><li><span>04</span><strong>Improve the dashboard</strong></li><li><span>05</span><strong>Refine Living Sky</strong></li><li><span>06</span><strong>Simplify Academic Groups</strong></li><li><span>07</span><strong>Improve motion and layouts</strong></li><li><span>08</span><strong>Polish and test everything</strong></li></ol>
       </div>
     </section>
 
     <section class="pulse-status-section" id="status" aria-labelledby="status-title">
-      <div class="container pulse-status-inner"><span class="pulse-section-kicker">09 / CURRENT STATUS</span><br><span class="pulse-status-pill"><i aria-hidden="true"></i> IN DEVELOPMENT</span><h2 id="status-title">Still being built.</h2><p>Pulse isn't on the app stores yet and there's no release date. I'm still building features, refining them and testing.</p></div>
+      <div class="container pulse-status-inner"><span class="pulse-section-kicker">10 / RESULTS &amp; STATUS</span><br><span class="pulse-status-pill"><i aria-hidden="true"></i> IN DEVELOPMENT</span><h2 id="status-title">Still being built.</h2><p>No results to report yet: Pulse isn't on the app stores and there's no release date. I'm still building features, refining them and testing.</p><!-- TODO(umar): once Pulse is in testing, add real results here (testers, retention, feedback). --></div>
+    </section>
+
+    <section class="pulse-section" aria-labelledby="code-title">
+      <div class="container pulse-two-column">
+        <div><span class="pulse-section-kicker">11 / CODE</span><h2 id="code-title">Read the code.</h2></div>
+        <div class="pulse-prose"><p>The Pulse code isn't linked here yet. My other projects and commits are on GitHub.</p><!-- TODO(umar): link the Pulse repository or a code sample when you're ready to share it. --><a class="pulse-button pulse-button--secondary" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">My GitHub <span aria-hidden="true">↗</span></a></div>
+      </div>
     </section>
 
     <section class="pulse-cta" aria-labelledby="pulse-cta-title">
-      <div class="container pulse-cta-inner"><span class="pulse-section-kicker">10 / NEXT</span><h2 id="pulse-cta-title">Want to know more?</h2><p>Questions about Pulse, or want to build something similar? Get in touch.</p><div class="pulse-hero-actions"><a class="pulse-button pulse-button--primary" data-pulse-back href="/#work">← Back to Projects</a><a class="pulse-button pulse-button--secondary" href="mailto:umar@umarsaeedqureshi.com?subject=Pulse%20product%20inquiry">Talk with Umar ↗</a></div></div>
+      <div class="container pulse-cta-inner"><span class="pulse-section-kicker">12 / NEXT</span><h2 id="pulse-cta-title">Want to know more?</h2><p>Questions about Pulse, or want to build something similar? Get in touch.</p><div class="pulse-hero-actions"><a class="pulse-button pulse-button--primary" data-pulse-back href="/#work">← Back to Projects</a><a class="pulse-button pulse-button--secondary" href="mailto:umar@umarsaeedqureshi.com?subject=Pulse%20product%20inquiry">Talk with Umar ↗</a></div></div>
     </section>
+    <nav class="next-project container" aria-label="Next project">
+      <a class="next-project-link" href="/projects/beautify/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title="beautify">Beautify</strong><small>A salon booking app, live on Google Play</small></a>
+    </nav>
   </main>
   <footer class="pulse-footer"><div class="container"><a class="pulse-footer-brand" href="/">umar<span>✳</span></a><p>© 2026 UMAR SAEED QURESHI · PULSE / IN DEVELOPMENT</p><a href="/#work">All projects ↑</a></div></footer>
-  <script src="../../script.js?v=20261109-4" defer></script>
-  <script src="../../effects.js?v=20261109-4" defer></script>
+  <script src="../../script.js?v=20261206-2" defer></script>
+  <script src="../../effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="../../animations.js?v=20261109-4" defer></script>
-  <script src="../../pulse-media.js?v=20261109-4" defer></script>
-  <script src="../../pulse-case-study.js?v=20261109-4" defer></script>
+  <script src="../../animations.js?v=20261206-2" defer></script>
+  <script src="../../lab.js?v=20261206-2" defer></script>
+  <script src="../../pulse-media.js?v=20261206-2" defer></script>
+  <script src="../../pulse-case-study.js?v=20261206-2" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
     /* Runs before first paint: applies the saved or system theme, enables reveal styling, and picks an effects tier. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -20,11 +20,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -45,12 +42,13 @@
   <meta name="twitter:image:alt" content="Beautify case study: a salon booking app built with Flutter and Firebase, live on Google Play">
   <link rel="canonical" href="https://umarsaeedqureshi.com/projects/beautify/">
   <link rel="icon" href="../../favicon.ico" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
   <link rel="preload" as="image" type="image/webp" href="../../assets/projects/beautify/discover.webp" fetchpriority="high">
-  <link rel="stylesheet" href="../../site.css?v=20261109-4">
-  <link rel="stylesheet" href="../../case-study.css?v=20261109-4">
+  <link rel="stylesheet" href="../../site.css?v=20261206-2">
+  <link rel="stylesheet" href="../../case-study.css?v=20261206-2">
+  <link rel="stylesheet" href="../../refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="../../lab.css?v=20261206-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -73,7 +71,7 @@
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="Umar Saeed Qureshi, home">umar<span class="brand-spark" aria-hidden="true">✳</span><small>DEV / DESIGN / SHIP</small></a>
       <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-        <a href="/#work">Projects</a><a href="/#services">Services</a><a href="/#process">Process</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#faq">FAQ</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
         <a href="/#contact" class="nav-contact">Start a project <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z"/></svg></button><button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span></button></div>
@@ -86,12 +84,12 @@
         <div data-reveal class="case-hero-copy reveal">
           <a class="case-back" href="/#work">← Back to projects</a>
           <span class="section-kicker"><span class="kicker-dot"></span> PROJECT 001 / FLUTTER MOBILE APPLICATION</span>
-          <h1 id="case-title">Beautify <span>Finding a salon and booking a time, in one app.</span></h1>
+          <h1 id="case-title" data-vt-title="beautify">Beautify <span>Finding a salon and booking a time, in one app.</span></h1>
           <p>An Android app I built and published on my own. Customers use it to find salons nearby, compare services and book appointments. Salons use it to manage their services and bookings.</p>
           <div class="case-tags"><span>Flutter</span><span>Dart</span><span>Firebase</span><span>Google Maps</span><span>GetX</span></div>
-          <div class="case-actions"><a class="button button-lime magnetic" href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">View on Google Play <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
+          <div class="case-actions"><a class="button button-lime" data-magnetic href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">View on Google Play <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
         </div>
-        <figure data-reveal class="case-phone-frame reveal">
+        <figure data-reveal class="case-phone-frame reveal" data-vt-media="beautify" data-lab-tilt>
           <img src="../../assets/projects/beautify/discover.webp" width="414" height="896" fetchpriority="high" decoding="async" alt="Beautify Discover screen showing salon offers, beauty service categories, and nearby services.">
           <figcaption>DISCOVER SCREEN</figcaption>
         </figure>
@@ -102,6 +100,13 @@
       <div class="container case-two-column">
         <div><span class="section-kicker"><span class="kicker-dot"></span> OVERVIEW</span><h2 id="overview-title">One app, two sides.</h2></div>
         <div class="case-prose"><p>Customers open Beautify to find salons nearby, see what they offer and book a time. Salons set up a profile, list their services and prices, and keep track of their bookings.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="problem-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> THE PROBLEM</span><h2 id="problem-title">Booking shouldn't need three phone calls.</h2></div>
+        <div class="case-prose"><p>Customers want to see what a salon offers, what it costs and when it's free, then book without phoning around. Salons need one place to list their services and prices and keep track of who's coming in.</p><p>Beautify is built for both sides at once: one app, two kinds of account.</p><!-- TODO(umar): add a sentence on why you built it (a real salon you know? a gap you noticed?). Only if it's true. --></div>
       </div>
     </section>
 
@@ -121,6 +126,18 @@
       <div class="container case-two-column">
         <div><span class="section-kicker"><span class="kicker-dot"></span> MY ROLE</span><h2 id="role-title">I built it on my own.</h2></div>
         <div class="case-prose"><p>I built and published Beautify on my own. It's made with Flutter and Dart, uses Firebase for sign-in, data and push notifications, Google Maps to find salons nearby, and GetX for state management.</p><p>That covered everything from navigation and sign-in to the booking flow, location-based search and the salon side of the app. It also has Google sign-in, appointment reminders and calendar support.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="challenges-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> KEY CHALLENGES &amp; DECISIONS</span><h2 id="challenges-title">The tricky parts.</h2><p>What made this harder than it looks, and what I decided.</p></div>
+        <div class="case-challenges">
+          <article><span>01</span><h3>Two sides, one app</h3><p class="case-challenge"><b>Challenge</b> Customers and salons need different screens, data and permissions, but it had to stay one app on the Play Store.</p><p class="case-decision"><b>Decision</b> People choose "user" or "salon business" when they register, and the app opens the matching set of screens. Salons get their own tools to set up services with a category, details and prices.</p></article>
+          <article><span>02</span><h3>Finding salons nearby</h3><p class="case-challenge"><b>Challenge</b> A list of every salon is useless if most of them are on the other side of the city.</p><p class="case-decision"><b>Decision</b> Google Maps and the phone's location drive discovery, so customers start from what's close to them.</p></article>
+          <article><span>03</span><h3>Keeping both sides in sync</h3><p class="case-challenge"><b>Challenge</b> A booking made by a customer has to show up for the salon, with a confirmation and a reminder.</p><p class="case-decision"><b>Decision</b> Firebase Authentication for sign-in, Cloud Firestore as the shared data, Firebase Cloud Messaging for notifications, and GetX to keep the customer and salon screens up to date.</p></article>
+          <!-- TODO(umar): if you handled double-booking (two people picking the same slot) or wrote Firestore security rules so salons only see their own bookings, add a card here describing exactly what you did. -->
+        </div>
       </div>
     </section>
 
@@ -147,22 +164,35 @@
       </div>
     </section>
 
-    <section class="case-section case-section--tint" aria-labelledby="delivery-title">
+    <section class="case-section" aria-labelledby="results-title">
       <div class="container case-two-column">
-        <div><span class="section-kicker"><span class="kicker-dot"></span> RELEASE</span><h2 id="delivery-title">Published on Google Play.</h2></div>
-        <div class="case-prose"><p>Beautify is live on Google Play as <code>com.umar.beautify</code>, published under my name.</p><a class="button button-dark magnetic" href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">Open the Google Play listing <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+        <div><span class="section-kicker"><span class="kicker-dot"></span> RESULTS</span><h2 id="results-title">Live on Google Play.</h2></div>
+        <div class="case-prose">
+          <ul class="case-results"><li><strong>Published</strong><span>On Google Play under my own developer name</span></li><li><strong>2 sides</strong><span>Customer and salon flows in one app</span></li><li><strong>Solo</strong><span>Designed, built and released on my own</span></li></ul>
+          <!-- TODO(umar): add real numbers from the Play Console: installs, rating, number of salons or bookings. Example: <li><strong>___ installs</strong><span>…</span></li>. Leave out anything you can't back up. -->
+        </div>
       </div>
     </section>
-    <section class="case-closing"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> HAVE A PRODUCT IDEA?</span><h2>Let's build<br><em>yours.</em></h2><a class="button button-lime magnetic" href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+
+    <section class="case-section case-section--tint" aria-labelledby="code-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> CODE</span><h2 id="code-title">Read the code.</h2></div>
+        <div class="case-prose"><p>My public projects and commits are on GitHub.</p><!-- TODO(umar): link the beautify repository or a short code sample (for example the booking or basket logic) here, e.g. <a href="https://github.com/umar200411/REPO">…</a>. If the repo is private, say "Code sample available on request". --><a class="button button-dark" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">My GitHub <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+    <section class="case-closing"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> HAVE A PRODUCT IDEA?</span><h2>Let's build<br><em>yours.</em></h2><a class="button button-lime" data-magnetic href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+    <nav class="next-project container" aria-label="Next project">
+      <a class="next-project-link" href="/projects/magnet-masala/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title="magnet-masala">Magnet Masala</strong><small>An online store for a Pakistani spice brand</small></a>
+    </nav>
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="Back to portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
-  <script src="../../script.js?v=20261109-4" defer></script>
-  <script src="../../effects.js?v=20261109-4" defer></script>
+  <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="umar, portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
+  <script src="../../script.js?v=20261206-2" defer></script>
+  <script src="../../effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="../../animations.js?v=20261109-4" defer></script>
+  <script src="../../animations.js?v=20261206-2" defer></script>
+  <script src="../../lab.js?v=20261206-2" defer></script>
 </body>
 </html>

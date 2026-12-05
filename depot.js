@@ -9,16 +9,56 @@
   const grip = hero.querySelector('.depot-grip-head');
   const dock = hero.querySelector('.depot-content-dock');
   const dockContent = hero.querySelector('.depot-dock-content');
-  const moreButton = hero.querySelector('.depot-explore-toggle');
-  const moreMenu = hero.querySelector('.depot-more-links');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const durations = { travel: 760, lower: 560, grab: 250, lift: 920, doors: 620, reveal: 280 };
+  // The whole pick-up (travel, lower, grab, lift, doors) takes under 1s, plus one frame to start. Keep these in step with
+  // the --depot-move values in depot.css.
+  const durations = { travel: 220, lower: 150, grab: 70, lift: 280, doors: 200, reveal: 160, putBack: 300 };
   const machine = { state:'IDLE', active:null, target:null, pending:null, running:false, priorFocus:null, keyboard:false, activeOrigin:null };
-  const wait = ms => new Promise(resolve => window.setTimeout(resolve, reduced.matches ? 0 : ms));
+  // Clicking again or pressing Escape while the crane is moving skips straight to the end:
+  // every pending wait resolves at once and CSS transitions are switched off until it settles.
+  let skipping = false;
+  const timers = new Set();
+  const wait = ms => new Promise(resolve => {
+    if (reduced.matches || skipping) { resolve(); return; }
+    const entry = { resolve, id: 0 };
+    entry.id = window.setTimeout(() => { timers.delete(entry); resolve(); }, ms);
+    timers.add(entry);
+  });
+  // CSS transitions start on the next painted frame, which can land well after a click on a busy
+  // main thread. Timed steps wait for that frame first so the crane never runs ahead of the box.
+  const painted = () => new Promise(resolve => {
+    if (reduced.matches || skipping) { resolve(); return; }
+    const entry = { resolve, id: 0 }; // no timer to clear; skip() just resolves it
+    timers.add(entry);
+    requestAnimationFrame(() => requestAnimationFrame(() => { timers.delete(entry); resolve(); }));
+  });
+  // Resolves when `el` finishes transitioning `prop` (or after `ms` as a backstop, or at once
+  // when skipping), so on a slow device the crane never runs ahead of what is on screen.
+  const settled = (el, prop, ms) => new Promise(resolve => {
+    if (reduced.matches || skipping) { resolve(); return; }
+    let done = false;
+    const onEnd = event => { if (event.target === el && event.propertyName === prop) finish(); };
+    const finish = () => { if (done) return; done = true; el.removeEventListener('transitionend', onEnd); resolve(); };
+    el.addEventListener('transitionend', onEnd);
+    wait(ms).then(finish);
+  });
+  const skip = () => {
+    if (!machine.running || skipping) return;
+    skipping = true;
+    hero.classList.add('depot-skip');
+    timers.forEach(entry => { window.clearTimeout(entry.id); entry.resolve(); });
+    timers.clear();
+  };
+  const readout = hero.querySelector('[data-depot-readout]');
+  const readoutWords = { MOVING:'CRANE MOVING', LOWERING:'LOWERING', GRABBING:'GRIPPING', LIFTING:'LIFTING', OPENING:'OPENING', OPEN:'LOADED', RETURNING:'RETURNING' };
   const setState = state => {
     machine.state = state;
     hero.dataset.depotState = state;
     hero.classList.toggle('depot-busy', !['IDLE','OPEN'].includes(state));
+    // HUD status line, e.g. "CONTAINER 02 · LOADED" (decorative; the dock itself is announced).
+    const current = machine.target || machine.active;
+    const number = current?.querySelector('.depot-tag')?.textContent.trim();
+    if (readout) readout.textContent = state === 'IDLE' || !number ? 'DEPOT · STANDBY' : `CONTAINER ${number} · ${readoutWords[state] || state}`;
   };
   const setCraneX = value => {
     const x = typeof value === 'number' ? `${value}%` : value;
@@ -54,7 +94,7 @@
   const displayPoint = () => {
     const rect = stage.getBoundingClientRect();
     const x = matchMedia('(max-width: 900px)').matches ? .82 : .84;
-    const y = matchMedia('(max-width: 900px)').matches ? .25 : .54;
+    const y = matchMedia('(max-width: 900px)').matches ? .25 : .38;
     return { x, y: rect.height * y };
   };
   const railPercentForStageX = stagePercent => {
@@ -97,16 +137,22 @@
     if (data.featured) {
       const feature = make('article','depot-content-featured-project');
       const art = make('div','depot-pulse-placeholder');
-      art.setAttribute('role','img');
-      art.setAttribute('aria-label','Pulse preview. Screenshots coming soon.');
-      art.append(make('span','','SCREENS SOON'),make('strong','',data.featured.title));
+      const drawing = make('img');
+      drawing.src = data.featured.image;
+      drawing.width = data.featured.imageWidth; drawing.height = data.featured.imageHeight;
+      drawing.alt = data.featured.imageAlt || '';
+      drawing.decoding = 'async';
+      art.append(drawing);
+      if (data.featured.badge) art.append(make('span','',data.featured.badge));
       const copy = make('div','depot-pulse-feature-copy');
       copy.append(make('span','depot-card-kicker',data.featured.eyebrow));
       const status = make('span','depot-pulse-status',data.featured.status);
+      const name = make('strong','depot-pulse-name',data.featured.title);
       const description = make('p','',data.featured.copy);
       const link = makeLink(data.featured.link);
       link.className='depot-pulse-case-link';
-      copy.append(status,description,link);
+      copy.append(name,status,description,link);
+      if (data.featured.extra) { const extra = makeLink(data.featured.extra); extra.className='depot-pulse-extra-link'; copy.append(extra); }
       feature.append(art,copy);
       dockContent.append(feature);
     }
@@ -157,7 +203,6 @@
     exposeDock(false);
     await wait(durations.reveal);
   };
-  const lowerTo = async y => { setRodTo(y); await wait(durations.lower); };
   const returnActive = async () => {
     const current = machine.active;
     if (!current) return;
@@ -166,17 +211,11 @@
     current.setAttribute('aria-expanded','false');
     current.querySelector('.depot-trigger').setAttribute('aria-expanded','false');
     await closeDock();
-    await wait(durations.doors - durations.reveal);
-    const origin = pilePointFor(current);
-    // The crane and held box return together, preserving their relative alignment.
-    setRodTo(origin.y);
-    setCraneX(origin.x);
-    current.classList.remove('is-selected');
-    await wait(durations.lift);
-    current.classList.remove('is-gripped');
+    // The box glides back to its slot by itself while the crane is freed for the next pick-up.
+    current.classList.remove('is-selected','is-gripped');
     setGripSpan(null);
     hero.style.setProperty('--rod-length','24px');
-    await wait(durations.lift);
+    await wait(durations.putBack);
     machine.active = null;
     machine.activeOrigin = null;
   };
@@ -184,11 +223,16 @@
     machine.target = container;
     setState('MOVING');
     const source = pilePointFor(container);
+    const fromLeft = carriage.style.left;
     setCraneX(source.x);
     hero.style.setProperty('--rod-length','24px');
-    await wait(durations.travel);
+    // Each move waits for its own transition to end (backstopped by its duration), so slow
+    // frames delay the sequence instead of letting the claw grab thin air.
+    await painted();
+    if (fromLeft !== carriage.style.left) await settled(carriage, 'left', durations.travel + 200);
     setState('LOWERING');
-    await lowerTo(source.y);
+    setRodTo(source.y);
+    await settled(rod, 'height', durations.lower + 200);
     setState('GRABBING');
     setGripSpan(container);
     container.classList.add('is-gripped');
@@ -198,7 +242,7 @@
     const destination = displayPoint();
     setCraneX(railPercentForStageX(destination.x));
     setRodTo(destination.y);
-    await wait(durations.lift);
+    await settled(container, 'top', durations.lift + 200);
     setState('OPENING');
     container.classList.add('is-open');
     await wait(durations.doors);
@@ -222,6 +266,12 @@
     machine.running = true;
     try {
       while (machine.pending) {
+        if (skipping && !machine.pending.instant) {
+          // The skipped move has landed; the next requested move animates normally.
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          hero.classList.remove('depot-skip');
+          skipping = false;
+        }
         const command = machine.pending;
         machine.pending = null;
         machine.keyboard = command.keyboard;
@@ -248,7 +298,11 @@
       hero.style.setProperty('--rod-length','24px'); setCraneX('86%'); setState('IDLE');
     } finally {
       machine.running = false;
-      if (machine.pending) drain();
+      if (machine.pending) { drain(); return; }
+      if (skipping) {
+        // Let the final positions paint without transitions before turning them back on.
+        requestAnimationFrame(() => requestAnimationFrame(() => { hero.classList.remove('depot-skip'); skipping = false; }));
+      }
     }
   };
   const activate = (container, {keyboard=false, focus=document.activeElement}={}) => {
@@ -257,8 +311,8 @@
     machine.pending = {type:'select',container,keyboard,focus};
     drain();
   };
-  const close = ({restoreFocus=document.activeElement,keyboard=false}={}) => {
-    machine.pending = {type:'close',restoreFocus,keyboard,focus:restoreFocus};
+  const close = ({restoreFocus=document.activeElement,keyboard=false,instant=false}={}) => {
+    machine.pending = {type:'close',restoreFocus,keyboard,focus:restoreFocus,instant};
     drain();
   };
   const byId = id => containers.find(item => item.dataset.depotContainer === id);
@@ -270,9 +324,16 @@
   setCraneX('86%');
   hero.style.setProperty('--rod-length','24px');
   setState('IDLE');
+  // Planned length of a pick-up, for tests and tuning (kept under 1.2s).
+  hero.dataset.pickupMs = String(durations.travel + durations.lower + durations.grab + durations.lift + durations.doors);
   containers.forEach(container => container.querySelector('.depot-trigger').addEventListener('click',event => {
+    // A second click while the crane is busy finishes the current move instantly.
+    if (machine.running) skip();
     activate(container,{keyboard:event.detail===0,focus:event.currentTarget});
   }));
+  stage.addEventListener('click',event => {
+    if (machine.running && !event.target.closest('.depot-trigger, .depot-content-dock')) skip();
+  });
   hero.addEventListener('click',event => {
     const back = event.target.closest('[data-depot-back]');
     if (back) { close({restoreFocus:machine.active?.querySelector('.depot-trigger'),keyboard:event.detail===0}); return; }
@@ -287,31 +348,20 @@
     const link=event.target.closest('[data-depot-target]');
     if (link && hero.contains(link)) {
       event.preventDefault();
-      if (moreMenu?.contains(link)) {
-        moreMenu.classList.remove('is-open');
-        moreButton?.setAttribute('aria-expanded','false');
-        // Hiding the menu would drop focus to <body>; return it to the toggle so keyboard
-        // users stay in the depot (and Escape still reaches it).
-        moreButton?.focus({preventScroll:true});
-      }
       const target=byId(link.dataset.depotTarget);
-      if(target) { history.replaceState(null,'',link.getAttribute('href')); activate(target,{keyboard:event.detail===0,focus:link}); }
+      if(target) { if (machine.running) skip(); activate(target,{keyboard:event.detail===0,focus:link}); }
     }
   });
   hero.addEventListener('keydown',event => {
     // A container that is still being picked up (machine.target) can be dismissed too; the close
     // runs as soon as the current mechanical step finishes instead of being silently ignored.
-    if (event.key === 'Escape' && (machine.active || machine.target || moreMenu?.classList.contains('is-open'))) {
+    if (event.key === 'Escape' && (machine.active || machine.target)) {
       event.preventDefault();
-      if (moreMenu?.classList.contains('is-open')) { moreMenu.classList.remove('is-open'); moreButton?.setAttribute('aria-expanded','false'); }
-      close({restoreFocus:(machine.active || machine.target)?.querySelector('.depot-trigger'),keyboard:true});
+      // Escape during a move skips the animation and puts the container straight back.
+      const instant = machine.running;
+      if (instant) skip();
+      close({restoreFocus:(machine.active || machine.target)?.querySelector('.depot-trigger'),keyboard:true,instant});
     }
-  });
-  moreButton?.addEventListener('click',() => {
-    const open=moreMenu.classList.toggle('is-open'); moreButton.setAttribute('aria-expanded',String(open));
-  });
-  document.addEventListener('click',event => {
-    if (!event.target.closest('.depot-tools') && moreMenu?.classList.contains('is-open')) { moreMenu.classList.remove('is-open'); moreButton.setAttribute('aria-expanded','false'); }
   });
   const resizeObserver = new ResizeObserver(() => {
     if (machine.active && machine.state === 'OPEN') {
@@ -331,7 +381,8 @@
     if (document.hidden && !machine.running) { setCraneX('86%'); hero.style.setProperty('--rod-length','24px'); }
   });
   hero.classList.add('depot-enhanced');
-  const requested=location.hash.match(/^#depot-(work|about|process|contact)$/)?.[1];
+  // `/?depot=work` (and older `#depot-work` links) open a container on arrival.
+  const requested=new URLSearchParams(location.search).get('depot') || location.hash.match(/^#depot-(work|about|process|contact)$/)?.[1];
   const initialTarget=requested==='process' ? byId('journey') : byId(requested||'');
   if (initialTarget) activate(initialTarget);
   if (reduced.matches && !initialTarget) {

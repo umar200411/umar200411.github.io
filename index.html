@@ -12,7 +12,7 @@
        and picks an effects tier. If script.js never arrives, content is shown anyway. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -21,11 +21,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -55,14 +52,13 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" sizes="96x96" href="/assets/favicon-96.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
-    rel="stylesheet">
-  <link rel="preload" as="image" href="assets/character-still.webp" type="image/webp" fetchpriority="high">
-  <link rel="stylesheet" href="site.css?v=20261109-4">
-  <link rel="stylesheet" href="depot.css?v=20261109-4">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" imagesrcset="assets/character-still-480.avif 480w, assets/character-still-800.avif 800w, assets/character-still-1200.avif 1200w, assets/character-still-1672.avif 1672w" imagesizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)" fetchpriority="high">
+  <link rel="stylesheet" href="site.css?v=20261206-2">
+  <link rel="stylesheet" href="depot.css?v=20261206-2">
+  <link rel="stylesheet" href="refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="lab.css?v=20261206-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -115,42 +111,36 @@
     ]
   }
   </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-L5WYYVWS3K"></script>
+  <!-- Google tag (gtag.js): queued now, the library itself loads once the page has finished loading -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-L5WYYVWS3K');
-  </script>
-  <!-- Matomo -->
-  <script>
-    var _paq = window._paq = window._paq || [];
-    /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
-    _paq.push(['trackPageView']);
-    _paq.push(['enableLinkTracking']);
-    (function() {
-      var u="https://umarsaeedqureshi.matomo.cloud/";
-      _paq.push(['setTrackerUrl', u+'matomo.php']);
-      _paq.push(['setSiteId', '1']);
-      var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
-      g.async=true; g.src='https://cdn.matomo.cloud/umarsaeedqureshi.matomo.cloud/matomo.js'; s.parentNode.insertBefore(g,s);
+    (function () {
+      var loaded = false;
+      function loadTag() {
+        if (loaded) return; loaded = true;
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-L5WYYVWS3K';
+        document.head.appendChild(s);
+      }
+      function schedule() { ('requestIdleCallback' in window) ? requestIdleCallback(loadTag, { timeout: 3000 }) : setTimeout(loadTag, 1500); }
+      if (document.readyState === 'complete') schedule(); else window.addEventListener('load', schedule, { once: true });
     })();
   </script>
-  <!-- End Matomo Code -->
 </head>
 
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
     <div id="top" class="page-top" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
   <header class="site-header">
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Umar Saeed Qureshi, back to top">umar<span class="brand-spark"
           aria-hidden="true">✳</span></a>
       <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-        <a href="#work">Projects</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#faq">FAQ</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
         <a class="nav-contact" href="#contact" data-magnetic>Start a project <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z"/></svg></button><button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span></button></div>
@@ -158,93 +148,90 @@
   </header>
 
   <main id="main">
-    <section class="hero depot-page" aria-labelledby="hero-title">
+    <section class="hero depot-page" aria-labelledby="hero-title" data-lab-pause>
+      <div class="lab-aurora lab-aurora--hero" aria-hidden="true"></div>
       <div class="depot-blueprint" aria-hidden="true"></div>
       <div class="depot-atmosphere depot-atmosphere--one" aria-hidden="true"></div>
       <div class="depot-atmosphere depot-atmosphere--two" aria-hidden="true"></div>
 
       <header class="depot-nav">
         <div class="depot-brand-lockup"><a href="#top" aria-label="umar, back to top">umar<span>✳</span></a><small>PORTFOLIO DEPOT / 2026</small></div>
-        <nav class="depot-shortcuts" aria-label="Portfolio shortcuts">
-          <a href="#depot-work" data-depot-target="work">Work</a>
-          <a href="#depot-about" data-depot-target="about">About</a>
-          <a href="#depot-process" data-depot-target="journey">Process</a>
-          <a href="#depot-contact" data-depot-target="contact">Contact</a>
+        <nav class="depot-shortcuts" aria-label="Main navigation (top of page)">
+          <a href="#work">Work</a>
+          <a href="#services">Services</a>
+          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
           <a href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
         </nav>
         <div class="depot-tools">
           <button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z"/></svg></button>
-          <a class="depot-talk" href="#contact" data-magnetic>Let's talk <span aria-hidden="true">↗</span></a>
-          <button class="depot-explore-toggle" type="button" aria-expanded="false" aria-controls="depot-more-links">More</button>
-          <nav id="depot-more-links" class="depot-more-links" aria-label="More portfolio containers">
-            <a href="#depot-about" data-depot-target="about">Experience</a>
-            <a href="#depot-toolkit" data-depot-target="toolkit">Toolkit</a>
-            <a href="#depot-services" data-depot-target="services">Services</a>
-          </nav>
+          <a class="depot-talk" href="#contact" data-magnetic>Start a project <span aria-hidden="true">↗</span></a>
         </div>
       </header>
 
       <div class="depot-layout">
         <section class="depot-intro" aria-labelledby="hero-title">
           <p class="depot-kicker"><span class="depot-status-dot"></span> UMAR SAEED QURESHI <span>/ AVAILABLE FOR PROJECTS</span></p>
-          <h1 id="hero-title" data-split="lines"><span class="w" style="--i:0">I</span> <span class="w" style="--i:1">build</span> <span class="w" style="--i:2">Flutter</span> <span class="w" style="--i:3">apps</span> <em class="w" style="--i:4">and websites.</em></h1>
-          <p class="depot-intro-copy">I design and build apps and websites for businesses and startups. My salon booking app, Beautify, is live on Google Play.</p>
+          <h1 id="hero-title" data-split="words"><span class="w" style="--i:0">I</span> <span class="w" style="--i:1">build</span> <span class="w" style="--i:2">Flutter</span> <span class="w" style="--i:3">apps</span> <em class="hero-accent"><span class="w" style="--i:4">and</span> <span class="w" style="--i:5">websites.</span></em></h1>
+          <p class="depot-intro-copy">I build Flutter apps and fast websites for small businesses. Beautify, my salon booking app, takes a customer from "who's nearby?" to a booked time slot, and it's live on Google Play.</p>
+          <div class="hero-paths" role="group" aria-label="Pick a path">
+            <a class="hero-path hero-path--hire" href="#experience"><span class="hero-path-label">Hiring?</span><strong>Resume &amp; experience&nbsp;<span aria-hidden="true">→</span></strong></a>
+            <a class="hero-path hero-path--client" href="#contact" data-magnetic><span class="hero-path-label">Need an app?</span><strong>Start a project&nbsp;<span aria-hidden="true">→</span></strong></a>
+          </div>
           <div class="depot-intro-actions">
-            <a class="depot-intro-link depot-intro-link--primary" href="#contact" data-magnetic>Start a project <span aria-hidden="true">↗</span></a>
             <a class="depot-intro-link depot-intro-link--secondary" href="#work">See my work</a>
             <a class="depot-intro-icon" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer" aria-label="Umar on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
             <a class="depot-intro-icon" href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer" aria-label="Umar on LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13Zm1.78 13.02H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
           </div>
-          <ul class="depot-intro-meta" aria-label="Highlights">
-            <li><strong data-count="1">01</strong><span>App live on Google Play</span></li>
-            <li><strong data-count="3">03</strong><span>Case studies</span></li>
-            <li><strong>PK</strong><span>Open to remote work</span></li>
-          </ul>
+          <!-- TODO(umar): the hero stats strip was removed until there are real numbers. Fill in the single stats block in the About section instead. -->
           <p class="depot-intro-note"><span aria-hidden="true">↘</span> Click a container to look inside</p>
         </section>
 
         <section class="depot-workspace" aria-label="Interactive portfolio depot">
           <div class="depot-label">UMAR'S DEPOT <span>·</span> <strong>7 CONTAINERS</strong></div>
+          <div class="lab-hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="lab-readout" aria-hidden="true"><span class="lab-readout-dot"></span><span data-depot-readout>DEPOT · STANDBY</span></p>
           <div class="depot-character" aria-hidden="true">
-            <div class="cursor-scrub-video" data-cursor-scrub data-video-file="" data-poster="assets/character-still.webp" data-axis="horizontal" data-tracking-area="window" data-smoothing="0.22" data-object-fit="contain" data-show-poster="true" data-static-on-touch="true"></div>
+            <div class="cursor-scrub-video" data-cursor-scrub data-video-file="" data-poster="assets/character-still-1200.webp" data-axis="horizontal" data-tracking-area="window" data-smoothing="0.22" data-object-fit="contain" data-show-poster="true" data-static-on-touch="true"><picture><source type="image/avif" srcset="assets/character-still-480.avif 480w, assets/character-still-800.avif 800w, assets/character-still-1200.avif 1200w, assets/character-still-1672.avif 1672w" sizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)"><img class="cursor-scrub-poster" src="assets/character-still-1200.webp" srcset="assets/character-still-480.webp 480w, assets/character-still-800.webp 800w, assets/character-still-1200.webp 1200w, assets/character-still-1672.webp 1672w" sizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)" width="1672" height="941" alt="" fetchpriority="high" decoding="async"></picture></div>
           </div>
           <div class="depot-chips" aria-hidden="true"><span class="depot-chip depot-chip--flutter">Flutter</span><span class="depot-chip depot-chip--firebase">Firebase</span><span class="depot-chip depot-chip--dart">Dart</span></div>
           <div class="depot-stage" id="depot-stage" data-depot-stage>
-            <div class="depot-floor" aria-hidden="true"></div>
+            <div class="depot-floor" aria-hidden="true"><span class="lab-scan"></span></div>
             <div class="depot-rail" aria-hidden="true"><span class="depot-rail-top"></span><span class="depot-rail-track"></span><span class="depot-carriage"><i></i><i></i></span><span class="depot-rod"></span><span class="depot-grip-head"><i class="depot-finger depot-finger-left"></i><i class="depot-finger depot-finger-right"></i></span></div>
             <div class="depot-container-pile" role="group" aria-label="Interactive portfolio containers">
               <div class="depot-container depot-container--intro" data-depot-container="intro" aria-label="Open container 01, portfolio introduction" role="group" style="--container-color:#e5322d;--container-depth:48px">
-                <button class="depot-trigger" type="button" aria-label="Select container 01, portfolio introduction"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">PORT<br>FOLIO</span><span class="depot-tag">UMAR ✳</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="Portfolio 01, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">PORTFOLIO</span> <span class="depot-tag">01</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
               <div class="depot-container depot-container--work" data-depot-container="work" aria-label="Open container 02, selected work" role="group" style="--container-color:#f26a1f;--container-depth:42px">
-                <button class="depot-trigger" type="button" aria-label="Select container 02, selected work"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">THE<br>WORK</span><span class="depot-tag">02</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="The work 02, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">THE WORK</span> <span class="depot-tag">02</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
               <div class="depot-container depot-container--about" data-depot-container="about" aria-label="Open container 03, about Umar" role="group" style="--container-color:#1d55d8;--container-depth:44px">
-                <button class="depot-trigger" type="button" aria-label="Select container 03, about Umar"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">ABOUT<br>ME</span><span class="depot-tag">03</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="About me 03, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">ABOUT ME</span> <span class="depot-tag">03</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
               <div class="depot-container depot-container--journey" data-depot-container="journey" aria-label="Open container 04, process" role="group" style="--container-color:#f6b919;--container-depth:42px">
-                <button class="depot-trigger" type="button" aria-label="Select container 04, process"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">PRO<br>CESS</span><span class="depot-tag">04</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="Process 04, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">PROCESS</span> <span class="depot-tag">04</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
               <div class="depot-container depot-container--toolkit" data-depot-container="toolkit" aria-label="Open container 05, toolkit" role="group" style="--container-color:#97a1ad;--container-depth:48px">
-                <button class="depot-trigger" type="button" aria-label="Select container 05, toolkit"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">TOOL<br>KIT</span><span class="depot-tag">05</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="Toolkit 05, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">TOOLKIT</span> <span class="depot-tag">05</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
               <div class="depot-container depot-container--services" data-depot-container="services" aria-label="Open container 06, services" role="group" style="--container-color:#e5322d;--container-depth:42px">
-                <button class="depot-trigger" type="button" aria-label="Select container 06, services"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">WHAT<br>I DO</span><span class="depot-tag">06</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="What i do 06, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">WHAT I DO</span> <span class="depot-tag">06</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
               <div class="depot-container depot-container--contact" data-depot-container="contact" aria-label="Open container 07, contact" role="group" style="--container-color:#2546b8;--container-depth:46px">
-                <button class="depot-trigger" type="button" aria-label="Select container 07, contact"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">SAY<br>HELLO</span><span class="depot-tag">07</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
+                <button class="depot-trigger" type="button" aria-label="Say hello 07, open container"><span class="depot-box-shadow" aria-hidden="true"></span><span class="depot-box" aria-hidden="true"><span class="depot-face depot-face-front"><span class="depot-corrugation"></span><span class="depot-container-label">SAY HELLO</span> <span class="depot-tag">07</span><span class="depot-corner depot-corner-tl"></span><span class="depot-corner depot-corner-tr"></span><span class="depot-corner depot-corner-bl"></span><span class="depot-corner depot-corner-br"></span><span class="depot-door depot-door-left"><i></i></span><span class="depot-door depot-door-right"><i></i></span></span><span class="depot-face depot-face-side depot-face-side-right"></span><span class="depot-face depot-face-side depot-face-side-left"></span><span class="depot-face depot-face-top"></span><span class="depot-face depot-face-back"></span><span class="depot-face depot-face-bottom"></span></span></button>
               </div>
             </div>
             <aside class="depot-content-dock" aria-label="Selected portfolio content" aria-hidden="true" inert>
               <div class="depot-dock-content"></div>
             </aside>
-            <p class="depot-pick-hint" aria-hidden="true">CHOOSE A CONTAINER</p>
+            <p class="depot-pick-hint" aria-hidden="true">PICK A CONTAINER</p>
           </div>
         </section>
       </div>
     </section>
     <div class="portfolio-details">
-    <div class="marquee" data-marquee  aria-label="Flutter, Firebase, Dart, mobile experiences, design, and development">
+    <div class="marquee" data-marquee role="group" aria-label="Flutter, Firebase, Dart, mobile experiences, design, and development">
       <div class="marquee-track" aria-hidden="true">
         <div class="marquee-set"><span>FLUTTER</span><b>✳</b><span>DART</span><b>✳</b><span>FIREBASE</span><b>✳</b><span>UI DESIGN</span><b>✳</b><span>ANDROID</span><b>✳</b><span>STATE MANAGEMENT</span><b>✳</b><span>APIS</span><b>✳</b><span>WEB</span><b>✳</b></div>
         <div class="marquee-set"><span>FLUTTER</span><b>✳</b><span>DART</span><b>✳</b><span>FIREBASE</span><b>✳</b><span>UI DESIGN</span><b>✳</b><span>ANDROID</span><b>✳</b><span>STATE MANAGEMENT</span><b>✳</b><span>APIS</span><b>✳</b><span>WEB</span><b>✳</b></div>
@@ -255,66 +242,34 @@
       </div>
     </div>
 
-    <section class="proof-strip" aria-label="Portfolio highlights">
-      <div class="container proof-strip-inner">
-        <div><strong class="stat-number" data-count="1">01</strong><span>App on Google Play</span></div>
-        <div><strong class="stat-number" data-count="3">03</strong><span>Project case studies</span></div>
-        <div><strong class="stat-number" data-count="2">02</strong><span>Companies worked with</span></div>
-        <div><strong>PK</strong><span>Based in Pakistan</span></div>
-      </div>
-    </section>
-
-    <section class="section work-section" id="work" aria-labelledby="work-title">
+    <section class="section work-section" id="work" aria-labelledby="work-title" data-lab-pause>
+      <div class="lab-aurora lab-aurora--break" aria-hidden="true"></div>
       <div class="container">
         <div data-reveal class="section-heading reveal">
-          <div><span class="section-kicker"><span class="kicker-dot"></span> 01 / PROJECTS</span>
+          <div><span class="section-kicker"><span class="kicker-dot"></span> 01 / WORK</span>
             <h2 id="work-title">Things I've<br><span class="accent-text">built.</span></h2>
           </div>
-          <p>An app I'm building for students, a salon booking app on Google Play, and an online spice store that's live today.</p>
+          <p>A booking app that's live on Google Play, an online store that sends its orders straight to WhatsApp, and a student app I'm building now.</p>
         </div>
         <div data-reveal class="project-filters reveal" role="group" aria-label="Filter projects">
-          <button class="project-filter is-active" type="button" data-filter="all">All work</button>
-          <button class="project-filter" type="button" data-filter="mobile">Mobile apps</button>
-          <button class="project-filter" type="button" data-filter="flutter">Flutter</button>
-          <button class="project-filter" type="button" data-filter="productivity">Productivity</button>
-          <button class="project-filter" type="button" data-filter="web">Websites</button>
-          <button class="project-filter" type="button" data-filter="firebase">Firebase</button>
+          <button class="project-filter is-active" type="button" data-filter="all" aria-pressed="true">All work</button>
+          <button class="project-filter" type="button" data-filter="mobile" aria-pressed="false">Mobile apps</button>
+          <button class="project-filter" type="button" data-filter="web" aria-pressed="false">Websites</button>
         </div>
         <div class="projects-list">
-        <article data-reveal class="project-card project-card--pulse reveal" data-project-type="mobile flutter productivity">
-          <div class="project-copy pulse-project-copy">
-            <div class="project-top"><span class="project-num">FEATURED PROJECT</span><span class="pulse-status">IN DEVELOPMENT</span></div>
-            <div class="project-main"><span class="project-eyebrow">FLUTTER / MOBILE APPLICATION / PRODUCTIVITY</span>
-              <h3>Pulse<span>✳</span></h3>
-              <p>Pulse is an all-in-one app for students. Classes, tasks, study sessions, routines and habits live in one place, so you're not juggling five different apps to get through the day.</p>
-              <p class="pulse-tagline">Your day. Your routines. Your progress.</p>
-              <div class="project-tags"><span>Flutter</span><span>Dart</span><span>Student-first</span><span>Productivity</span></div>
-            </div>
-            <div class="project-bottom"><div class="project-actions"><a class="button button-dark" href="/projects/pulse/">View Case Study <span class="button-arrow" aria-hidden="true">↗</span></a></div><span>IN DEVELOPMENT<br>FULL CASE STUDY</span></div>
-          </div>
-          <div class="project-art pulse-project-art" role="group" aria-label="Pulse preview">
-            <div class="pulse-visual-placeholder" role="img" aria-label="Pulse preview. App screenshots are coming soon.">
-              <span class="pulse-placeholder-kicker">PULSE / APP PREVIEW</span>
-              <div class="pulse-placeholder-mark" aria-hidden="true"><svg class="pulse-ecg" viewBox="0 0 320 80" focusable="false"><path class="pulse-ecg-base" d="M0 46H92l12 0 8-14 8 14h10l10-38 11 66 10-28h16l9-9 9 9H320"/><path class="pulse-ecg-glow" pathLength="100" d="M0 46H92l12 0 8-14 8 14h10l10-38 11 66 10-28h16l9-9 9 9H320"/><path class="pulse-ecg-trace" pathLength="100" d="M0 46H92l12 0 8-14 8 14h10l10-38 11 66 10-28h16l9-9 9 9H320"/></svg></div>
-              <strong>Screenshots<br>coming soon</strong>
-              <small>STILL IN DEVELOPMENT</small>
-            </div>
-            <span class="project-art-caption">FIG 00 / WORK IN PROGRESS</span>
-          </div>
-        </article>
-        <article data-reveal class="project-card project-card--beautify reveal" data-project-type="mobile firebase">
+        <article data-reveal class="project-card project-card--beautify project-card--featured reveal" data-project-type="mobile">
           <div class="project-copy">
-            <div class="project-top"><span class="project-num">PROJECT 001</span><span class="project-year">LIVE / PLAY
+            <div class="project-top"><span class="project-num">FEATURED / PROJECT 001</span><span class="project-year">LIVE / PLAY
                 ↗</span></div>
             <div class="project-main"><span class="project-eyebrow">BEAUTY & WELLNESS / MOBILE APP</span>
-              <h3>Beautify<span>✳</span></h3>
-              <p>A salon booking app I built on my own and published on Google Play. People find salons nearby, look through their services and book a time. Salons get their own side of the app to manage services and bookings.</p>
+              <h3 data-vt-title="beautify">Beautify<span>✳</span></h3>
+              <p>Booking a salon shouldn't take three phone calls. In Beautify, customers find salons near them, compare services and prices and book a time. Salons get their own side of the app to list services and manage bookings. I built it on my own and published it on Google Play.</p>
               <div class="project-tags">
                 <span>Flutter</span><span>Dart</span><span>Firebase</span><span>Google Maps</span><span>Bookings</span>
               </div>
               <div class="project-impact"><div><strong>LIVE</strong><span>On Google Play</span></div><div><strong>2 SIDES</strong><span>Customers + salons</span></div><div><strong>FIREBASE</strong><span>Auth, data, push</span></div></div>
             </div>
-            <div class="project-bottom"><div class="project-actions"><a class="button button-dark magnetic"
+            <div class="project-bottom"><div class="project-actions"><a class="button button-dark" data-magnetic
                   href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank"
                   rel="noopener noreferrer">View on Google Play <span class="button-arrow"
                     aria-hidden="true">↗</span></a><a class="case-study-link" href="/projects/beautify/">Explore Case Study
@@ -325,8 +280,10 @@
               class="project-orbit project-orbit-a" aria-hidden="true"></span><span
               class="project-orbit project-orbit-b" aria-hidden="true"></span><span class="project-art-label"
               aria-hidden="true">BEAUTIFY / GOOGLE PLAY</span>
-            <div class="project-phone" id="beautify-phone">
+            <div class="phone-fan" aria-hidden="true"><span class="phone-fan-item"><img src="assets/projects/beautify/get-started-280.webp" width="280" height="606" alt="" loading="lazy" decoding="async"></span><span class="phone-fan-item"><img src="assets/projects/beautify/service-setup-280.webp" width="280" height="606" alt="" loading="lazy" decoding="async"></span></div>
+            <div class="project-phone" id="beautify-phone" data-vt-media="beautify" data-lab-tilt>
               <div class="phone-buttons" aria-hidden="true"><span></span><span></span></div>
+              <!-- TODO(umar): the Google Play screenshots are only 414×896 and the Discover one is cropped on its left edge at the source. Export fresh, uncropped screenshots from the app at 2× (828×1792 or larger) into assets/projects/beautify/ with the same names. -->
               <div class="phone-screen" id="beautify-screen" aria-live="polite" aria-atomic="true">
                 <img id="beautify-screenshot" src="assets/projects/beautify/discover.webp" width="414" height="896"
                   alt="Beautify Discover screen showing salon offers, beauty service categories, and nearby services."
@@ -350,29 +307,23 @@
                 data-label="Salon service setup">Service setup</button>
               <span class="sr-only gallery-status" aria-live="polite">Showing Discover home screenshot.</span>
             </div>
-            <div class="project-art-chip" aria-hidden="true"><span>✦</span><span>LIVE ON<br><strong>GOOGLE PLAY</strong></span></div><span class="project-art-caption" aria-hidden="true">FIG 01 / LIVE APP
-              SCREEN</span>
+            <span class="lab-chip lab-chip--a" aria-hidden="true">Flutter</span><span class="lab-chip lab-chip--b" aria-hidden="true">Firebase</span><div class="project-art-chip" aria-hidden="true"><span>✦</span><span>LIVE ON<br><strong>GOOGLE PLAY</strong></span></div><span class="project-art-caption" aria-hidden="true">FIG 01 / MY APP, REAL SCREENS FROM GOOGLE PLAY</span>
           </div>
         </article>
-        <div data-reveal class="project-postscript reveal"><span>THE PRODUCT <b>✳</b></span>
-          <p>One app with two sides: customers find a salon and book a time, and salon owners list their services and keep track of appointments.</p><a
-            href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank"
-            rel="noopener noreferrer">See the Play listing <span aria-hidden="true">↗</span></a>
-        </div>
 
         <article data-reveal class="project-card project-card--magnet reveal" data-project-type="web">
           <div class="project-media project-media--magnet" role="group"
             aria-label="Screenshots of the Magnet Masala website">
             <div class="project-orbit project-orbit-a" aria-hidden="true"></div>
             <div class="project-orbit project-orbit-b" aria-hidden="true"></div>
-            <div class="browser-preview" id="magnet-preview">
+            <div class="browser-preview" id="magnet-preview" data-vt-media="magnet-masala" data-lab-tilt>
               <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><b>magnetmasala.com</b></div>
               <img id="magnet-screenshot" src="assets/projects/magnet-masala/home-desktop.webp" width="1440" height="900"
                 alt="Magnet Masala live homepage with spice products and its responsive storefront design."
                 loading="lazy" decoding="async">
             </div>
             <div class="mobile-web-preview" aria-label="Magnet Masala mobile homepage preview">
-              <img src="assets/projects/magnet-masala/home-mobile.webp" width="390" height="844"
+              <img src="assets/projects/magnet-masala/home-phone-390.webp" width="390" height="844"
                 alt="Magnet Masala homepage captured at a 390 pixel mobile viewport."
                 loading="lazy" decoding="async">
             </div>
@@ -382,7 +333,7 @@
                 data-alt="Magnet Masala live homepage with spice products and its responsive storefront design."
                 data-label="Desktop homepage">Home</button>
               <button class="demo-control" type="button" aria-controls="magnet-preview" aria-pressed="false"
-                data-image="assets/projects/magnet-masala/home-mobile.webp"
+                data-image="assets/projects/magnet-masala/home-phone-640.webp"
                 data-alt="Magnet Masala homepage captured at a 390 pixel mobile viewport."
                 data-layout="mobile" data-label="Mobile homepage">Mobile</button>
               <button class="demo-control" type="button" aria-controls="magnet-preview" aria-pressed="false"
@@ -395,305 +346,69 @@
                 data-label="Basket drawer">Basket</button>
               <span class="sr-only gallery-status" aria-live="polite">Showing Desktop homepage screenshot.</span>
             </div>
-            <span class="project-art-caption" aria-hidden="true">FIG 02 / LIVE STOREFRONT</span>
+            <span class="lab-chip lab-chip--a" aria-hidden="true">Responsive</span><span class="lab-chip lab-chip--b" aria-hidden="true">WhatsApp orders</span><span class="project-art-caption" aria-hidden="true">FIG 02 / LIVE STOREFRONT, CAPTURED FROM MAGNETMASALA.COM</span>
           </div>
           <div class="project-copy project-copy--magnet">
             <div class="project-top"><span class="project-num">PROJECT 002</span><span class="project-year">LIVE / WEB
                 ↗</span></div>
             <div class="project-main"><span class="project-eyebrow">E-COMMERCE / WEB DEVELOPMENT</span>
-              <h3>Magnet<br>Masala<span>✳</span></h3>
-              <p>An online store for a Pakistani spice brand. Shoppers browse the spices, pick a pack size, fill a basket and send the order over WhatsApp. It works on phones and desktops.</p>
+              <h3 data-vt-title="magnet-masala">Magnet<br>Masala<span>✳</span></h3>
+              <p>An online store for a Pakistani spice brand that doesn't take card payments. Shoppers browse, pick a pack size and fill a basket, and the site writes the order as a WhatsApp message, ready to send. It works on phones and desktops.</p>
               <div class="project-tags">
                 <span>Responsive Web</span><span>E-commerce</span><span>Product Catalog</span><span>WhatsApp Ordering</span>
               </div>
               <div class="project-impact"><div><strong>LIVE</strong><span>Online store</span></div><div><strong>BASKET</strong><span>Review before ordering</span></div><div><strong>ORDERS</strong><span>Sent via WhatsApp</span></div></div>
             </div>
-            <div class="project-bottom"><div class="project-actions"><a class="button button-dark magnetic"
+            <div class="project-bottom"><div class="project-actions"><a class="button button-dark" data-magnetic
                   href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Visit Live Website
                   <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-study-link"
                   href="/projects/magnet-masala/">Explore Case Study <span aria-hidden="true">↗</span></a></div>
               <span>LIVE STORE<br>MAGNETMASALA.COM</span></div>
           </div>
         </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section services-section" id="services" aria-labelledby="services-title">
-      <div class="container">
-        <div data-reveal class="section-heading reveal">
-          <div><span class="section-kicker"><span class="kicker-dot"></span> 02 / SERVICES</span>
-            <h2 id="services-title">What I can<br><span class="accent-text">build for you.</span></h2>
+        <article data-reveal class="project-card project-card--pulse project-card--compact reveal" data-project-type="mobile">
+          <div class="project-copy pulse-project-copy">
+            <div class="project-top"><span class="project-num">PROJECT 003</span><span class="pulse-status">IN DEVELOPMENT</span></div>
+            <div class="project-main"><span class="project-eyebrow">FLUTTER / STUDENT PRODUCTIVITY</span>
+              <h3 data-vt-title="pulse">Pulse<span>✳</span></h3>
+              <p>One app for a student's day: classes, tasks, study sessions and routines, instead of five separate apps. I'm designing and building it now.</p>
+              <div class="project-tags"><span>Flutter</span><span>Dart</span><span>Product design</span></div>
+            </div>
+            <div class="project-bottom"><div class="project-actions"><a class="case-study-link" href="/projects/pulse/">Read the concept <span aria-hidden="true">↗</span></a></div><span>NOT RELEASED YET</span></div>
           </div>
-          <p>Here's what I can help with. If your project doesn't fit neatly into one of these, message me anyway.</p>
-        </div>
-        <div class="services-grid">
-          <article data-reveal class="service-card service-card--flutter reveal tilt-card">
-            <div class="service-top"><span>01 / MOBILE</span><span class="service-icon" aria-hidden="true">◈</span></div>
-            <h3>Flutter apps</h3>
-            <p>Mobile apps built with Flutter, from the first screens all the way to a store release.</p>
-            <div class="service-tags"><span>Flutter</span><span>Dart</span><span>Firebase</span></div>
-            <a class="service-quote" href="#project-brief" data-brief-type="Flutter mobile app">Get a quote <span aria-hidden="true">↗</span></a>
-          </article>
-          <article data-reveal class="service-card service-card--backend reveal tilt-card">
-            <div class="service-top"><span>02 / INTEGRATION</span><span class="service-icon" aria-hidden="true">⌁</span></div>
-            <h3>Firebase &amp; backend</h3>
-            <p>Sign-in, databases, push notifications and API connections, for a new app or one you already have.</p>
-            <div class="service-tags"><span>Authentication</span><span>Firestore</span><span>REST APIs</span></div>
-            <a class="service-quote" href="#project-brief" data-brief-type="Firebase / API integration">Get a quote <span aria-hidden="true">↗</span></a>
-          </article>
-          <article data-reveal class="service-card service-card--web reveal tilt-card">
-            <div class="service-top"><span>03 / WEB</span><span class="service-icon" aria-hidden="true">⌘</span></div>
-            <h3>Websites</h3>
-            <p>Fast, responsive websites and online stores that look right on every screen.</p>
-            <div class="service-tags"><span>Responsive UI</span><span>E-commerce</span><span>Accessibility</span></div>
-            <a class="service-quote" href="#project-brief" data-brief-type="Responsive website">Get a quote <span aria-hidden="true">↗</span></a>
-          </article>
-          <article data-reveal class="service-card service-card--care reveal tilt-card">
-            <div class="service-top"><span>04 / IMPROVEMENT</span><span class="service-icon" aria-hidden="true">✳</span></div>
-            <h3>Fixes &amp; improvements</h3>
-            <p>Bug fixes, UI updates and new features for an app that's already out there.</p>
-            <div class="service-tags"><span>Refinement</span><span>Debugging</span><span>Testing</span></div>
-            <a class="service-quote" href="#project-brief" data-brief-type="App improvement">Get a quote <span aria-hidden="true">↗</span></a>
-          </article>
-        </div>
-        <div data-reveal class="services-cta reveal"><p>Have something in mind?</p><a href="#contact" class="button button-lime magnetic">Tell me about it <span class="button-arrow" aria-hidden="true">↗</span></a></div>
-      </div>
-    </section>
-
-    <section class="working-section" aria-labelledby="working-title">
-      <div class="container working-layout">
-        <div data-reveal class="reveal"><span class="section-kicker"><span class="kicker-dot"></span> WORKING WITH ME</span><h2 id="working-title">How I like<br><span>to work.</span></h2></div>
-        <div data-reveal class="working-points reveal"><article><span>01</span><h3>You'll know where things stand</h3><p>Regular updates in plain language, without the jargon.</p></article><article><span>02</span><h3>The user comes first</h3><p>A screen isn't done just because it works. It also has to make sense to the person using it.</p></article><article><span>03</span><h3>I finish the job</h3><p>Edge cases, different screen sizes and a clean handover are part of the work.</p></article></div>
-      </div>
-    </section>
-
-    <section class="process-section" id="process" aria-labelledby="process-title">
-      <div class="container">
-          <div data-reveal class="process-heading reveal"><span class="section-kicker"><span class="kicker-dot"></span> 03 / HOW I WORK</span>
-          <h2 id="process-title">From <span>idea</span><br>to <em>launch.</em></h2>
-          <p>Most projects go through these four steps, and you'll know what's happening at each one.</p>
-        </div>
-        <ol class="process-grid" data-process-line>
-          <li data-reveal class="process-step reveal is-open"><button class="process-trigger" type="button" aria-expanded="true"><span class="step-number">01</span><span class="step-icon"
-              aria-hidden="true">✳</span>
-            <h3>Discover</h3>
-            <p>We talk through the problem, who it's for and what "done" looks like.</p><span class="step-arrow"
-              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>Brief &amp; user goals</li><li>Similar apps</li></ul><span>DELIVERABLE</span><strong>A clear goal</strong></div>
-          </li>
-          <li data-reveal class="process-step reveal"><button class="process-trigger" type="button" aria-expanded="false"><span class="step-number">02</span><span class="step-icon"
-              aria-hidden="true">⌘</span>
-            <h3>Architect</h3>
-            <p>I sketch the screens and flows and plan the data before writing code.</p><span class="step-arrow"
-              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>Flows &amp; wireframes</li><li>Data model</li></ul><span>DELIVERABLE</span><strong>A plan we agree on</strong></div>
-          </li>
-          <li data-reveal class="process-step reveal"><button class="process-trigger" type="button" aria-expanded="false"><span class="step-number">03</span><span class="step-icon"
-              aria-hidden="true">◈</span>
-            <h3>Build &amp; refine</h3>
-            <p>I build in small steps and share progress as I go, so there are no surprises at the end.</p><span class="step-arrow"
-              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>Flutter implementation</li><li>Polish</li></ul><span>DELIVERABLE</span><strong>A working build to try</strong></div>
-          </li>
-          <li data-reveal class="process-step reveal"><button class="process-trigger" type="button" aria-expanded="false"><span class="step-number">04</span><span class="step-icon"
-              aria-hidden="true">↗</span>
-            <h3>Test &amp; ship</h3>
-            <p>I test on different screen sizes, fix what comes up, then publish.</p><span class="step-arrow"
-              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>QA &amp; release checks</li><li>Store submission</li></ul><span>DELIVERABLE</span><strong>A live app</strong></div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section about-section" id="about" aria-labelledby="about-title">
-      <div class="about-decoration" aria-hidden="true">✳</div>
-      <div class="container about-layout">
-        <div data-reveal class="reveal"><span class="section-kicker"><span class="kicker-dot"></span> 04 / ABOUT ME</span>
-          <h2 id="about-title">Hi, I'm<br><em>Umar.</em></h2><span
-            class="about-asterisk" aria-hidden="true">↗</span>
-        </div>
-        <div data-reveal class="about-right reveal">
-          <p class="about-lead">I like apps that make people say <em>“wow”</em>, and keep working long after the wow wears off.</p>
-          <p>I'm a Flutter developer from Pakistan. Most of my time goes into building app screens and connecting them to Firebase and APIs, with maps, notifications and sign-in along the way. I also build websites, like the Magnet Masala store. I keep my work on GitHub with small, readable commits.</p>
-          <p>My background mixes computer science, business and information systems, so I think about what the product needs, not just the code.</p>
-          <div class="about-actions"><a class="button button-dark magnetic resume-download"
-              href="/assets/Umar-Saeed-Qureshi-Resume.pdf" download>Download Resume <span class="button-arrow"
-                aria-hidden="true">↓</span></a></div>
-          <div class="about-stats">
-            <div><strong class="stat-number" data-count="1">01</strong><small>APP ON<br>GOOGLE PLAY</small></div>
-            <div><strong class="stat-number" data-count="3">03</strong><small>FEATURED<br>PROJECTS</small></div>
-            <div><strong class="stat-number" data-count="2">02</strong><small>TECH COMPANIES<br>WORKED WITH</small></div>
-            <div><strong>PK</strong><small>BASED IN<br>PAKISTAN</small></div>
-          </div>
+          <figure class="project-art pulse-project-art pulse-project-art--compact">
+            <img data-vt-media="pulse" data-lab-tilt src="assets/illustrations/pulse-today.svg" width="300" height="620" loading="lazy" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes and a study session. Not a screenshot.">
+            <figcaption class="project-art-caption">CONCEPT ART / NOT A SCREENSHOT</figcaption>
+          </figure>
+        </article>
         </div>
       </div>
     </section>
 
-    <section class="section experience-section" id="experience" aria-labelledby="experience-title">
-      <div class="container">
-        <div data-reveal class="section-heading section-heading-dark reveal">
-          <div><span class="section-kicker"><span class="kicker-dot"></span> 05 / EXPERIENCE</span>
-            <h2 id="experience-title">Where I've<br><span class="accent-text">worked.</span></h2>
-          </div>
-          <p>Two companies where I worked on mobile apps.</p>
-        </div>
-        <div class="experience-list" data-journey>
-          <article data-reveal class="experience-item experience-item--zamindar reveal">
-            <div class="experience-copy"><span class="experience-number">01 /</span>
-              <h3>Zamindar<br class="mobile-only"> Technologies</h3>
-              <p>Mobile app development</p>
-              <span class="experience-tag">ZAMINDAR PARTNER / AGRI COMMERCE</span>
-              <a class="experience-link" href="https://zamindartech.com/" target="_blank"
-                rel="noopener noreferrer">Visit Zamindar Technologies <span aria-hidden="true">↗</span></a>
-            </div>
-            <div class="experience-media experience-media--zamindar">
-              <span class="experience-media-label">ZAMINDAR PARTNER APP</span>
-              <img src="assets/experience/zamindar-tech/partner-catalog.webp" width="180" height="320"
-                alt="Zamindar Partner Google Play screenshot showing its agricultural product catalog."
-                loading="lazy" decoding="async">
-            </div>
-          </article>
-          <article data-reveal class="experience-item experience-item--token reveal">
-            <div class="experience-copy"><span class="experience-number">02 /</span>
-              <h3>Token Talent</h3>
-              <p>Mobile app development</p>
-              <span class="experience-tag">EMPLOYEE SELF-SERVICE / MOBILE</span>
-              <div class="experience-links">
-                <a class="experience-link" href="https://tokentalent.co/" target="_blank"
-                  rel="noopener noreferrer">Visit Token Talent <span aria-hidden="true">↗</span></a>
-                <a class="experience-link experience-link--secondary" href="https://tokentalent.co/ess-app"
-                  target="_blank" rel="noopener noreferrer">Explore the ESS app <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-            <div class="experience-media experience-media--token" aria-label="Official Token Talent ESS app screenshots">
-              <span class="experience-media-label">TOKEN TALENT ESS APP</span>
-              <div class="experience-screen-pair">
-                <img src="assets/experience/token-talent/ess-attendance.webp" width="456" height="654"
-                  alt="Token Talent ESS mobile attendance screen with location verification and a check-in control."
-                  loading="lazy" decoding="async">
-                <img src="assets/experience/token-talent/ess-leave.webp" width="426" height="652"
-                  alt="Token Talent ESS mobile leave application screen with leave type, date, and reason fields."
-                  loading="lazy" decoding="async">
-              </div>
-            </div>
-          </article>
-        </div>
-        <p class="experience-attribution-note">Screens shown are from each company's published app.</p>
-      </div>
-    </section>
-
-    <section class="section expertise-section" id="expertise" aria-labelledby="expertise-title">
-      <div class="container">
-        <div data-reveal class="section-heading reveal">
-          <div><span class="section-kicker"><span class="kicker-dot"></span> 06 / MY TOOLKIT</span>
-            <h2 id="expertise-title">What I<br><span class="accent-text">work with.</span></h2>
-          </div>
-          <p>The tools I use every day, from the first screen to the Play Store release.</p>
-        </div>
-        <div class="skills-grid">
-          <article data-reveal class="skill-card skill-flutter reveal tilt-card">
-            <div class="skill-top"><span>01 / MOBILE</span><span>↗</span></div>
-            <div class="skill-graphic flutter-graphic" aria-hidden="true"><span
-                class="flutter-orbit flutter-orbit-one"></span><span
-                class="flutter-orbit flutter-orbit-two"></span><span class="flutter-mark">F</span><span
-                class="flutter-brace">{ &nbsp; }</span></div>
-            <div class="skill-body">
-              <h3>Flutter <span>+</span> Dart</h3>
-              <p>My main tool. Material and Cupertino widgets, responsive layouts, theming and dark mode, and a clean, modular project structure that's easy to change later.</p>
-              <div class="skill-pills"><span>Widgets</span><span>GetX</span><span>Provider</span><span>Dependency Injection</span>
-                <span>BLoC (Learning Phase)</span>
-              </div>
-            </div>
-          </article>
-          <article data-reveal class="skill-card skill-firebase reveal tilt-card">
-            <div class="skill-top"><span>02 / BACKEND</span><span>↗</span></div>
-            <div class="skill-icon" aria-hidden="true">◇</div>
-            <div class="skill-body">
-              <h3>Firebase</h3>
-              <p>Google and phone OTP sign-in, Firestore data modelling, Cloud Functions, Storage, push notifications with FCM, and security rules.</p><span
-                class="skill-bottom">AUTH · DATA · PUSH <b>✳</b></span>
-            </div>
-          </article>
-          <article data-reveal class="skill-card skill-apis reveal tilt-card">
-            <div class="skill-top"><span>03 / APIS &amp; MAPS</span><span>↗</span></div>
-            <div class="skill-icon" aria-hidden="true">⌁</div>
-            <svg class="skill-network" viewBox="0 0 260 112" aria-hidden="true" focusable="false">
-              <path class="net-link" d="M28 84 92 30"/><path class="net-link" d="M92 30 156 74"/><path class="net-link" d="M156 74 232 26"/><path class="net-link" d="M92 30 232 26"/><path class="net-link" d="M28 84 156 74"/>
-              <circle class="net-node" cx="28" cy="84" r="5"/><circle class="net-node net-node--hub" cx="92" cy="30" r="8"/><circle class="net-node" cx="156" cy="74" r="5"/><circle class="net-node" cx="232" cy="26" r="5"/>
-              <text x="28" y="106">REST</text><text x="92" y="12">JSON</text><text x="156" y="98">MAPS</text><text x="232" y="50">WS</text>
-            </svg>
-            <div class="skill-body">
-              <h3>APIs &amp; Maps</h3>
-              <p>REST and WebSocket APIs, Google Maps, in-app purchases and subscriptions, plus the OpenAI and Gemini APIs. Postman for testing.</p><span
-                class="skill-bottom">REST · WEBSOCKETS · MAPS <b>✳</b></span>
-            </div>
-          </article>
-          <article data-reveal class="skill-card skill-node reveal tilt-card">
-            <div class="skill-top"><span>04 / SERVER</span><span>↗</span></div>
-            <div class="skill-icon skill-node-icon" aria-hidden="true">JS</div>
-            <div class="api-snippet" aria-hidden="true"><p><span class="api-verb">POST</span> /api/bookings <b>201</b></p><p class="api-json">{ "status": "confirmed" }<i></i></p></div>
-            <div class="skill-body">
-              <h3>Node.js APIs</h3>
-              <p>Simple Node.js backends for mobile apps: REST endpoints, validation, and connecting to other services.</p>
-              <div class="skill-pills"><span>Node.js</span><span>REST</span><span>JSON</span><span>Version Control</span>
-              </div>
-            </div>
-          </article>
-          <article data-reveal class="skill-card skill-delivery reveal tilt-card">
-            <div class="skill-top"><span>05 / RELEASE</span><span>↗</span></div>
-            <div class="release-window" data-type-lines  aria-label="Illustrative software release checklist">
-              <div class="release-title"><span>● ● ●</span> release.sh</div>
-              <p><span>✓</span> build &amp; test</p>
-              <p><span>✓</span> verify integrations</p>
-              <p><span>✓</span> prepare release</p>
-              <p class="release-success">● ready to ship_</p>
-            </div>
-            <div class="skill-body">
-              <h3>Testing &amp;<br>release</h3>
-              <p>Checking every screen size, fixing what breaks, then publishing and updating apps on Google Play.</p>
-            </div>
-          </article>
-          <article data-reveal class="skill-card skill-github reveal tilt-card">
-            <div class="skill-top"><span>06 / VERSION CONTROL</span><span>↗</span></div>
-            <div class="skill-icon skill-github-icon" aria-hidden="true">⌘</div>
-            <div class="skill-body">
-              <h3>GitHub &amp; Git</h3>
-              <p>Git and GitHub, with small, readable commits, pull requests and issues to keep work organised.</p>
-              <span class="skill-bottom">COMMITS · PRS · ISSUES <b>↗</b></span>
-            </div>
-          </article>
-          <article data-reveal class="skill-card skill-ai reveal tilt-card">
-            <div class="skill-top"><span>07 / AI</span><span>↗</span></div>
-            <div class="skill-icon skill-ai-icon" aria-hidden="true"><span>✳</span></div>
-            <div class="skill-body">
-              <h3>AI in my workflow</h3>
-              <p>I use AI tools to track down bugs faster and skip repetitive boilerplate. I still read, test and fix the code myself before it ships.</p>
-              <div class="skill-pills"><span>Debugging</span><span>Prototyping</span><span>Refactoring</span></div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="state-lab-section" id="state-lab" aria-labelledby="state-lab-title">
+    <section class="state-lab-section" id="state-lab" aria-labelledby="state-lab-title" data-lab-pause>
+      <div class="lab-aurora lab-aurora--break" aria-hidden="true"></div>
       <div class="container">
         <div data-reveal class="section-heading state-lab-heading reveal">
-          <div><span class="section-kicker"><span class="kicker-dot"></span> 07 / STATE LAB</span>
+          <div><span class="section-kicker"><span class="kicker-dot"></span> 02 / STATE LAB</span>
             <h2 id="state-lab-title"><span class="state-title-accent">Every screen</span><br><span class="accent-text">has a state.</span></h2>
           </div>
-          <p>People notice when an app freezes or fails without saying why. Try the booking demo: each state gets its own screen and a clear next step.</p>
+          <p>Most apps are designed for the happy path. Then the network drops mid-booking and the screen just spins. Try the demo: every state gets its own screen and a clear next step.</p>
         </div>
         <div class="state-lab-grid">
-          <div data-reveal class="state-demo reveal" aria-live="polite">
+          <div data-reveal class="state-demo reveal" data-active-state="idle">
             <div class="state-demo-top"><span>DEMO / SALON BOOKING</span><span class="state-live"><i></i> LIVE STATE</span></div>
             <div class="state-demo-body">
-              <div class="state-status"><span class="state-status-dot"></span><strong data-state-title>Ready to book</strong><small data-state-copy>Pick a state below, or run the full flow.</small></div>
+              <div class="state-status" role="status" aria-live="polite"><span class="state-status-dot"></span><strong data-state-title>Ready to book</strong><small data-state-copy>Pick a state below, or run the full flow.</small></div>
+              <div class="state-slots" aria-hidden="true"><span>10:00</span><span>12:30</span><span>2:00</span><span class="is-choice">4:00</span><span>5:30</span><em>No open times</em></div>
               <div class="state-progress" aria-hidden="true"><span></span><span></span><span></span></div>
               <div class="state-actions" role="group" aria-label="Booking state controls">
-                <button class="state-control is-selected" type="button" data-state="idle">Idle</button>
-                <button class="state-control" type="button" data-state="loading">Loading</button>
-                <button class="state-control" type="button" data-state="success">Success</button>
-                <button class="state-control" type="button" data-state="error">Error</button>
+                <button class="state-control is-selected" type="button" data-state="idle" aria-pressed="true">Idle</button>
+                <button class="state-control" type="button" data-state="loading" aria-pressed="false">Loading</button>
+                <button class="state-control" type="button" data-state="success" aria-pressed="false">Success</button>
+                <button class="state-control" type="button" data-state="error" aria-pressed="false">Error</button>
+                <button class="state-control" type="button" data-state="empty" aria-pressed="false">Empty</button>
               </div>
-              <button class="button button-lime state-trigger" type="button" data-state="loading">Run booking flow <span class="button-arrow" aria-hidden="true">↗</span></button>
+              <div class="state-buttons"><button class="button button-lime state-trigger" type="button" data-state="loading"><span data-state-label>Run booking flow</span> <span class="button-arrow" aria-hidden="true">↗</span></button><button class="state-reset" type="button" data-state-reset>Reset</button></div>
             </div>
           </div>
           <div data-reveal class="state-architecture reveal">
@@ -712,13 +427,275 @@
       </div>
     </section>
 
-    <section class="now-section" aria-labelledby="now-title">
-      <div class="container now-layout">
-        <div data-reveal class="reveal"><span class="section-kicker"><span class="kicker-dot"></span> CURRENTLY / 2026</span><h2 id="now-title">What I'm<br><span class="accent-text">up to.</span></h2></div>
-        <div data-reveal class="now-grid reveal">
-          <article><span>01</span><h3>Open to work</h3><p>Looking for Flutter roles, web projects and product collaborations.</p><a href="#contact">Get in touch ↗</a></article>
-          <article><span>02</span><h3>Learning</h3><p>Getting deeper into testing, app architecture and BLoC.</p><a href="#expertise">See my toolkit ↗</a></article>
-          <article><span>03</span><h3>Designing every state</h3><p>Loading, empty and error screens deserve real design too. The State Lab below shows what I mean.</p><a href="#state-lab">Try the State Lab ↗</a></article>
+    <section class="section services-section" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <div data-reveal class="section-heading reveal">
+          <div><span class="section-kicker"><span class="kicker-dot"></span> 03 / SERVICES</span>
+            <h2 id="services-title">What I can<br><span class="accent-text">build for you.</span></h2>
+          </div>
+          <p>From a first app for your business to fixing the one you already have. If your project doesn't fit one of these, message me anyway.</p>
+        </div>
+        <div class="services-grid">
+          <article data-reveal class="service-card service-card--flutter reveal tilt-card">
+            <div class="service-top"><span>01 / MOBILE</span><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg></span></div>
+            <h3>Flutter apps</h3>
+            <p>Mobile apps built with Flutter, from the first screens to the Google Play release.</p>
+            <div class="service-tags"><span>Flutter</span><span>Dart</span><span>Firebase</span></div>
+          </article>
+          <article data-reveal class="service-card service-card--backend reveal tilt-card">
+            <div class="service-top"><span>02 / INTEGRATION</span><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg></span></div>
+            <h3>Firebase &amp; backend</h3>
+            <p>Sign-in, databases, push notifications and API connections, for a new app or one you already have.</p>
+            <div class="service-tags"><span>Authentication</span><span>Firestore</span><span>REST APIs</span></div>
+          </article>
+          <article data-reveal class="service-card service-card--web reveal tilt-card">
+            <div class="service-top"><span>03 / WEB</span><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="16" rx="2.6"/><path d="M2.5 9h19M6 6.5h.01M9 6.5h.01"/></svg></span></div>
+            <h3>Websites</h3>
+            <p>Fast, responsive websites and online stores that look right on every screen.</p>
+            <div class="service-tags"><span>Responsive UI</span><span>E-commerce</span><span>Accessibility</span></div>
+          </article>
+          <article data-reveal class="service-card service-card--care reveal tilt-card">
+            <div class="service-top"><span>04 / IMPROVEMENT</span><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 6.4a4.2 4.2 0 0 1 5.5-1.1l-2.9 2.9 1.6 1.6 2.9-2.9a4.4 4.4 0 0 1-6 5.4L8 20a2.4 2.4 0 0 1-3.6-3.2l7.8-7.6a4.3 4.3 0 0 1 2.4-2.8Z"/></svg></span></div>
+            <h3>Fixes &amp; improvements</h3>
+            <p>Bug fixes, UI updates and new features for an app that's already out there.</p>
+            <div class="service-tags"><span>Refinement</span><span>Debugging</span><span>Testing</span></div>
+          </article>
+        </div>
+        <div data-reveal class="services-cta reveal"><p>Have something in mind?</p><a href="#project-brief" class="button button-lime" data-magnetic>Tell me about it <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section class="process-section" id="process" aria-labelledby="process-title">
+      <div class="container">
+          <div data-reveal class="process-heading reveal"><span class="section-kicker"><span class="kicker-dot"></span> 04 / PROCESS</span>
+          <h2 id="process-title">From <span>idea</span><br>to <em>launch.</em></h2>
+          <p>Four steps, and you'll know what's happening at each one. No disappearing for a month and coming back with a surprise.</p>
+        </div>
+        <ol class="process-grid" data-process-line>
+          <li data-reveal class="process-step reveal is-open"><button class="process-trigger" type="button" aria-expanded="true"><span class="step-number">01</span><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.500 15.500 5.500 5.500"/></svg></span>
+            <h3>Discover</h3>
+            <p>We talk through the problem, who it's for and what "done" looks like.</p><span class="step-arrow"
+              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>Brief &amp; user goals</li><li>Similar apps</li></ul><span>DELIVERABLE</span><strong>A clear goal</strong></div>
+          </li>
+          <li data-reveal class="process-step reveal"><button class="process-trigger" type="button" aria-expanded="false"><span class="step-number">02</span><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.500" height="9" rx="1.800"/><rect x="13.500" y="3" width="7.500" height="5" rx="1.800"/><rect x="13.500" y="11.500" width="7.500" height="9.500" rx="1.800"/><rect x="3" y="15.500" width="7.500" height="5.500" rx="1.800"/></svg></span>
+            <h3>Architect</h3>
+            <p>I sketch the screens and flows and plan the data before writing code.</p><span class="step-arrow"
+              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>Flows &amp; wireframes</li><li>Data model</li></ul><span>DELIVERABLE</span><strong>A plan we agree on</strong></div>
+          </li>
+          <li data-reveal class="process-step reveal"><button class="process-trigger" type="button" aria-expanded="false"><span class="step-number">03</span><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 4.500l-3 15"/></svg></span>
+            <h3>Build &amp; refine</h3>
+            <p>I build in small steps and share progress as I go, so there are no surprises at the end.</p><span class="step-arrow"
+              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>Flutter implementation</li><li>Polish</li></ul><span>DELIVERABLE</span><strong>A working build to try</strong></div>
+          </li>
+          <li data-reveal class="process-step reveal"><button class="process-trigger" type="button" aria-expanded="false"><span class="step-number">04</span><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15.500 8.500 12C9.500 7 13 3.500 20.500 3.500c0 7.500-3.500 11-8.500 12ZM8.500 12H4.500l3-4h3M12 15.500v4l4-3v-3M5 19.500c.3-1.800 1-2.500 2.500-2.500"/></svg></span>
+            <h3>Test &amp; ship</h3>
+            <p>I test on different screen sizes, fix what comes up, then publish.</p><span class="step-arrow"
+              aria-hidden="true">↗</span></button><div class="process-details"><span>ACTIVITIES</span><ul><li>QA &amp; release checks</li><li>Store submission</li></ul><span>DELIVERABLE</span><strong>A live app</strong></div>
+          </li>
+        </ol>
+        <ul data-reveal class="process-principles reveal" aria-label="How I work with you">
+          <li><span>01</span><strong>You'll know where things stand.</strong> Regular updates in plain language, without the jargon.</li>
+          <li><span>02</span><strong>The user comes first.</strong> A screen isn't done just because it works. It has to make sense to the person using it.</li>
+          <li><span>03</span><strong>I finish the job.</strong> Edge cases, different screen sizes and a clean handover are part of the work.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about" aria-labelledby="about-title">
+      <div class="about-decoration" aria-hidden="true">✳</div>
+      <div class="container about-layout">
+        <div data-reveal class="reveal"><span class="section-kicker"><span class="kicker-dot"></span> 05 / ABOUT ME</span>
+          <h2 id="about-title">Hi, I'm<br><em>Umar.</em></h2>
+          <div class="about-portrait" aria-hidden="true"><img src="assets/character-portrait.webp" width="560" height="627" alt="" loading="lazy" decoding="async"><span class="depot-chip depot-chip--flutter">Flutter</span><span class="depot-chip depot-chip--firebase">Firebase</span></div>
+        </div>
+        <div data-reveal class="about-right reveal">
+          <p class="about-lead">I build the parts of an app people actually touch: <em>sign-in, booking, maps</em>, and the screens that explain what went wrong.</p>
+          <p>I'm a Flutter developer from Pakistan. Most of my time goes into building app screens and connecting them to Firebase and APIs, with maps, notifications and sign-in along the way. I also build websites, like the Magnet Masala store. I keep my work on GitHub with small, readable commits.</p>
+          <p>My background mixes computer science, business and information systems, so I think about what the product needs, not just the code.</p>
+                    <div class="about-now">
+            <span class="about-now-label">RIGHT NOW</span>
+            <ul>
+              <li><strong>Open to work.</strong> Flutter roles, web projects and product collaborations.</li>
+              <li><strong>Building Pulse.</strong> An all-in-one app for students. <a href="/projects/pulse/">Read the concept ↗</a></li>
+              <li><strong>Learning.</strong> Testing, app architecture and BLoC.</li>
+            </ul>
+          </div>
+          <!-- TODO(umar): fill in real numbers, then uncomment this block. It is the only stats block on the page (the hero and About strips were removed).
+          <dl class="about-stats">
+            <div><dt>INSTALLS</dt><dd>___</dd></div>
+            <div><dt>PLAY RATING</dt><dd>___</dd></div>
+            <div><dt>USERS / SALONS</dt><dd>___</dd></div>
+            <div><dt>MAGNET MASALA ORDERS / VISITS</dt><dd>___</dd></div>
+            <div><dt>YEARS OF EXPERIENCE</dt><dd>___</dd></div>
+          </dl>
+          -->
+        </div>
+      </div>
+    </section>
+
+    <section class="section experience-section" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <div data-reveal class="section-heading section-heading-dark reveal">
+          <div><span class="section-kicker"><span class="kicker-dot"></span> 06 / EXPERIENCE</span>
+            <h2 id="experience-title">Where I've<br><span class="accent-text">worked.</span></h2>
+          </div>
+          <p>Two companies where I worked on mobile apps. The drawings are illustrations made for this site, not screens from their apps.</p>
+        </div>
+        <div class="experience-list" data-journey>
+          <article data-reveal class="experience-item experience-item--zamindar reveal">
+            <div class="experience-copy"><span class="experience-number">01 /</span>
+              <h3>Zamindar<br class="mobile-only"> Technologies</h3>
+              <p class="experience-role">Mobile app development<!-- TODO(umar): replace with your exact job title, e.g. "Flutter Developer" or "Flutter Developer (Intern)". --></p>
+              <p class="experience-dates"><!-- TODO(umar): dates, e.g. "Jun 2024 – Dec 2024". Leave empty to hide this line. --></p>
+              <ul class="experience-points"><!-- TODO(umar): 2–3 bullets about what YOU built, e.g. "<li>Built the product catalogue screens in Flutter…</li>". The list stays hidden while empty. --></ul>
+              <span class="experience-tag">COMPANY PRODUCT: ZAMINDAR PARTNER / AGRI COMMERCE</span>
+            </div>
+            <div class="experience-media experience-media--zamindar">
+              <span class="experience-media-label">ILLUSTRATION / NOT A SCREENSHOT</span>
+              <svg class="experience-art" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
+                <path class="ea-ground" d="M10 214c60-34 110-34 170-8s150 24 230-14M10 236c70-30 130-24 190-4s140 14 210-16"/>
+                <g class="ea-plant"><path d="M120 208V120M120 168c-34 0-46-20-46-44 30 0 46 18 46 44ZM120 146c0-32 18-46 44-46 0 30-16 46-44 46Z"/></g>
+                <g class="ea-card"><rect x="222" y="40" width="150" height="176" rx="18"/><rect x="238" y="58" width="54" height="54" rx="10"/><rect x="302" y="58" width="54" height="54" rx="10"/><rect x="238" y="122" width="54" height="54" rx="10"/><rect x="302" y="122" width="54" height="54" rx="10"/><path d="M238 194h118"/></g>
+                <path class="ea-leaf" d="M265 98c-12 0-16-8-16-18 12 0 16 8 16 18Zm0 0c0-12 6-16 16-16 0 10-6 16-16 16ZM329 98c-12 0-16-8-16-18 12 0 16 8 16 18Zm0 0c0-12 6-16 16-16 0 10-6 16-16 16ZM265 162c-12 0-16-8-16-18 12 0 16 8 16 18Zm0 0c0-12 6-16 16-16 0 10-6 16-16 16ZM329 162c-12 0-16-8-16-18 12 0 16 8 16 18Zm0 0c0-12 6-16 16-16 0 10-6 16-16 16Z"/>
+              </svg>
+            </div>
+          </article>
+          <article data-reveal class="experience-item experience-item--token reveal">
+            <div class="experience-copy"><span class="experience-number">02 /</span>
+              <h3>Token Talent</h3>
+              <p class="experience-role">Mobile app development<!-- TODO(umar): exact job title. --></p>
+              <p class="experience-dates"><!-- TODO(umar): dates. --></p>
+              <ul class="experience-points"><!-- TODO(umar): 2–3 bullets about what YOU built on the ESS app (attendance, leave, payroll…?). Only list screens you worked on. --></ul>
+              <span class="experience-tag">COMPANY PRODUCT: EMPLOYEE SELF-SERVICE (ESS) APP</span>
+              <div class="experience-links">
+                <a class="experience-link" href="https://tokentalent.co/" target="_blank"
+                  rel="noopener noreferrer">Visit Token Talent <span aria-hidden="true">↗</span></a>
+                <a class="experience-link experience-link--secondary" href="https://tokentalent.co/ess-app"
+                  target="_blank" rel="noopener noreferrer">Explore the ESS app <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <div class="experience-media experience-media--token">
+              <span class="experience-media-label">ILLUSTRATION / NOT A SCREENSHOT</span>
+              <svg class="experience-art" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
+                <g class="ea-card"><rect x="60" y="38" width="130" height="190" rx="18"/><path d="M76 92c24-14 40 8 60-6s28-6 38 2M76 124c24-14 40 8 60-6s28-6 38 2"/><rect x="76" y="186" width="98" height="26" rx="13"/><rect x="230" y="38" width="130" height="190" rx="18"/><path d="M246 70h98M246 102h60M246 134h98M246 166h44"/><rect x="246" y="186" width="98" height="26" rx="13"/></g>
+                <path class="ea-pin" d="M125 132c-14-18-22-26-22-38a22 22 0 1 1 44 0c0 12-8 20-22 38Z"/><circle class="ea-dot" cx="125" cy="94" r="8"/>
+                <path class="ea-check" d="m284 199 8 8 16-16"/><path class="ea-link" d="M190 134h40"/>
+              </svg>
+            </div>
+          </article>
+        </div>
+        <div data-reveal class="experience-cta reveal"><p>The full picture, on one page.</p><a class="button button-dark resume-download" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" download>Download resume <span class="button-arrow" aria-hidden="true">↓</span></a></div>
+      </div>
+    </section>
+
+    <section class="section expertise-section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
+      <div class="container">
+        <div data-reveal class="section-heading reveal">
+          <div><span class="section-kicker"><span class="kicker-dot"></span> 07 / TOOLKIT</span>
+            <h2 id="toolkit-title">What I<br><span class="accent-text">work with.</span></h2>
+          </div>
+          <p>The tools I use every day, from the first screen to the Play Store release.</p>
+        </div>
+        <div class="skills-grid">
+          <article data-reveal class="skill-card skill-flutter reveal tilt-card">
+            <div class="skill-top"><span>01 / MOBILE</span></div>
+            <div class="skill-graphic flutter-graphic" aria-hidden="true"><span
+                class="flutter-orbit flutter-orbit-one"></span><span
+                class="flutter-orbit flutter-orbit-two"></span><span class="flutter-mark">F</span><span
+                class="flutter-brace">{ &nbsp; }</span></div>
+            <div class="skill-body">
+              <h3>Flutter <span>+</span> Dart</h3>
+              <p>My main tool. Material and Cupertino widgets, responsive layouts, theming and dark mode, and a clean, modular project structure that's easy to change later.</p>
+              <div class="skill-pills"><span>Widgets</span><span>GetX</span><span>Provider</span><span>Dependency Injection</span>
+                <span>BLoC (Learning Phase)</span>
+              </div>
+            </div>
+          </article>
+          <article data-reveal class="skill-card skill-firebase reveal tilt-card">
+            <div class="skill-top"><span>02 / BACKEND</span></div>
+            <div class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg></div>
+            <div class="skill-body">
+              <h3>Firebase</h3>
+              <p>Google and phone OTP sign-in, Firestore data modelling, Cloud Functions, Storage, push notifications with FCM, and security rules.</p><span
+                class="skill-bottom">AUTH · DATA · PUSH <b>✳</b></span>
+            </div>
+          </article>
+          <article data-reveal class="skill-card skill-apis reveal tilt-card">
+            <div class="skill-top"><span>03 / APIS &amp; MAPS</span></div>
+            <div class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="17" r="2.6"/><circle cx="12" cy="6" r="2.6"/><circle cx="19" cy="17" r="2.6"/><path d="m6.6 14.8 3.9-6.4M13.5 8.4l3.9 6.4M7.6 17h8.8"/></svg></div>
+            <svg class="skill-network" viewBox="0 0 260 112" aria-hidden="true" focusable="false">
+              <path class="net-link" d="M28 84 92 30"/><path class="net-link" d="M92 30 156 74"/><path class="net-link" d="M156 74 232 26"/><path class="net-link" d="M92 30 232 26"/><path class="net-link" d="M28 84 156 74"/>
+              <circle class="net-node" cx="28" cy="84" r="5"/><circle class="net-node net-node--hub" cx="92" cy="30" r="8"/><circle class="net-node" cx="156" cy="74" r="5"/><circle class="net-node" cx="232" cy="26" r="5"/>
+              <text x="28" y="106">REST</text><text x="92" y="12">JSON</text><text x="156" y="98">MAPS</text><text x="232" y="50">WS</text>
+            </svg>
+            <div class="skill-body">
+              <h3>APIs &amp; Maps</h3>
+              <p>REST and WebSocket APIs, Google Maps, in-app purchases and subscriptions, plus the OpenAI and Gemini APIs. Postman for testing.</p><span
+                class="skill-bottom">REST · WEBSOCKETS · MAPS <b>✳</b></span>
+            </div>
+          </article>
+          <article data-reveal class="skill-card skill-node reveal tilt-card">
+            <div class="skill-top"><span>04 / SERVER</span></div>
+            <div class="skill-icon skill-node-icon" aria-hidden="true">JS</div>
+            <div class="api-snippet" aria-hidden="true"><p><span class="api-verb">POST</span> /api/bookings <b>201</b></p><p class="api-json">{ "status": "confirmed" }<i></i></p></div>
+            <div class="skill-body">
+              <h3>Node.js APIs</h3>
+              <p>Simple Node.js backends for mobile apps: REST endpoints, validation, and connecting to other services.</p>
+              <div class="skill-pills"><span>Node.js</span><span>REST</span><span>JSON</span><span>Version Control</span>
+              </div>
+            </div>
+          </article>
+          <article data-reveal class="skill-card skill-delivery reveal tilt-card">
+            <div class="skill-top"><span>05 / RELEASE</span></div>
+            <div class="release-window" data-type-lines role="group" aria-label="Illustrative software release checklist">
+              <div class="release-title"><span>● ● ●</span> release.sh</div>
+              <p><span>✓</span> build &amp; test</p>
+              <p><span>✓</span> verify integrations</p>
+              <p><span>✓</span> prepare release</p>
+              <p class="release-success">● ready to ship_</p>
+            </div>
+            <div class="skill-body">
+              <h3>Testing &amp;<br>release</h3>
+              <p>Checking every screen size, fixing what breaks, then publishing and updating apps on Google Play.</p>
+            </div>
+          </article>
+          <article data-reveal class="skill-card skill-github reveal tilt-card">
+            <div class="skill-top"><span>06 / VERSION CONTROL</span></div>
+            <div class="skill-icon skill-github-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="8" r="2.4"/><path d="M6 7.4v9.2M18 10.4c0 4-5 3.6-8 4.2-2.4.5-4 1.400-4 2"/></svg></div>
+            <div class="skill-body">
+              <h3>GitHub &amp; Git</h3>
+              <p>Git and GitHub, with small, readable commits, pull requests and issues to keep work organised.</p>
+              <span class="skill-bottom">COMMITS · PRS · ISSUES <b>↗</b></span>
+            </div>
+          </article>
+          <article data-reveal class="skill-card skill-ai reveal tilt-card">
+            <div class="skill-top"><span>07 / AI</span></div>
+            <div class="skill-icon skill-ai-icon" aria-hidden="true"><span>✳</span></div>
+            <div class="skill-body">
+              <h3>AI in my workflow</h3>
+              <p>I use AI tools to track down bugs faster and skip repetitive boilerplate. I still read, test and fix the code myself before it ships.</p>
+              <div class="skill-pills"><span>Debugging</span><span>Prototyping</span><span>Refactoring</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TODO(umar): add real quotes from clients or colleagues (with their permission), then remove the `hidden` attribute and number the eyebrow (e.g. "08 / KIND WORDS", renumbering FAQ and Contact after it). No placeholder quotes. -->
+    <section class="section testimonials-section" id="testimonials" aria-labelledby="testimonials-title" hidden>
+      <div class="container">
+        <div data-reveal class="section-heading reveal">
+          <div><span class="section-kicker"><span class="kicker-dot"></span> KIND WORDS</span>
+            <h2 id="testimonials-title">What people<br><span class="accent-text">say.</span></h2>
+          </div>
+        </div>
+        <div class="testimonial-grid">
+          <!-- Copy this block once per quote:
+          <figure data-reveal class="testimonial-card reveal">
+            <blockquote><p>QUOTE</p></blockquote>
+            <figcaption><strong>NAME</strong><span>ROLE, COMPANY</span></figcaption>
+          </figure>
+          -->
         </div>
       </div>
     </section>
@@ -733,16 +710,14 @@
         </div>
         <div data-reveal class="faq-list reveal">
           <details class="faq-item"><summary>Do you work with clients outside Pakistan?</summary><p>Yes. I work remotely, so where you're based doesn't matter. You can reach me by email or on WhatsApp, including my international number.</p></details>
-          <details class="faq-item"><summary>How much will my project cost?</summary><p>It depends on the screens, features and backend your project needs. <a href="#project-brief">Send me a short brief</a> and I'll get back to you with questions and an estimate.</p></details>
+          <details class="faq-item"><summary>How much will my project cost?</summary><p>It depends on the screens, features and backend your project needs. Send me a short brief below and I'll get back to you with questions and an estimate.</p></details>
           <details class="faq-item"><summary>How long will it take?</summary><p>That depends on the scope too. Once I understand what you need, I'll give you a realistic timeline before any work starts.</p></details>
-          <details class="faq-item"><summary>Can you work on an app I already have?</summary><p>Yes. I can fix bugs, update the design or add new features to an existing Flutter app.</p></details>
-          <details class="faq-item"><summary>Do you design the screens as well?</summary><p>Yes. I can design the screens and build them, or build from designs you already have.</p></details>
-          <details class="faq-item"><summary>Can you help publish the app on Google Play?</summary><p>Yes. I can prepare the release and help you publish it on Google Play, as I did with my own app, Beautify.</p></details>
+          <details class="faq-item"><summary>Can you work on an app I already have?</summary><p>Yes. I can fix bugs, update the design or add features to an existing Flutter app, and I can help publish it on Google Play, as I did with Beautify.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="contact-section" id="contact" aria-labelledby="contact-title"><span
+    <section class="contact-section" id="contact" aria-labelledby="contact-title" data-lab-pause><div class="lab-aurora lab-aurora--break" aria-hidden="true"></div><span
         class="contact-deco contact-deco-one" aria-hidden="true">✳</span><span class="contact-deco contact-deco-two"
         aria-hidden="true">✦</span>
       <div class="container contact-content">
@@ -750,7 +725,7 @@
         <h2 id="contact-title" data-reveal class="reveal">Have a project?<br><em>Let's talk.</em></h2>
         <div data-reveal class="contact-bottom reveal">
           <p>I'm open to Flutter roles, web projects and product collaborations. Send me a message, even if it's just a rough idea for now.</p>
-          <div class="contact-actions"><a class="button button-lime magnetic"
+          <div class="contact-actions"><a class="button button-lime" data-magnetic
               href="mailto:umar@umarsaeedqureshi.com?subject=Project%20Inquiry%20for%20Umar%20Saeed%20Qureshi"><svg
                 class="contact-email-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M2.5 5.5A2.5 2.5 0 0 1 5 3h14a2.5 2.5 0 0 1 2.5 2.5v13A2.5 2.5 0 0 1 19 21H5a2.5 2.5 0 0 1-2.5-2.5v-13Zm2.8.1L12 11l6.7-5.4H5.3ZM19.5 8.2 12.8 13a1.4 1.4 0 0 1-1.6 0L4.5 8.2v10.3c0 .3.2.5.5.5h14c.3 0 .5-.2.5-.5V8.2Z"/>
@@ -760,26 +735,27 @@
           <div class="contact-channels" aria-label="Additional contact options">
             <span class="contact-channels-label">WHATSAPP</span>
             <a class="contact-channel" href="https://wa.me/923492287799" target="_blank" rel="noopener noreferrer"
-              aria-label="Message Umar on WhatsApp Pakistan">
+              aria-label="WhatsApp Pakistan 0349 2287799">
               <svg class="contact-channel-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.5 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.2-6.1-3.5-8.3ZM12.1 21.5h-.1c-1.7 0-3.4-.5-4.8-1.4l-.3-.2-3.9 1 1-3.8-.2-.3a9.7 9.7 0 1 1 8.3 4.7Zm5.3-7.2c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2-.2.3-.7.9-.8 1.1-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.6.1-.2.1-.4 0-.6-.1-.2-.7-1.6-1-2.2-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.3 3.5 5.6 4.9.8.3 1.4.5 1.9.6.8.3 1.5.2 2.1.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.2-.6-.3Z"/>
               </svg>
-              <span><strong>Pakistan</strong><small>0349 2287799</small></span><b aria-hidden="true">↗</b>
+              <span><strong>Pakistan</strong> <small>0349 2287799</small></span><b aria-hidden="true">↗</b>
             </a>
             <a class="contact-channel" href="https://wa.me/19296449065" target="_blank" rel="noopener noreferrer"
-              aria-label="Message Umar on WhatsApp International">
+              aria-label="WhatsApp International +1 929 644 9065">
               <svg class="contact-channel-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.5 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.3h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.2-6.1-3.5-8.3ZM12.1 21.5h-.1c-1.7 0-3.4-.5-4.8-1.4l-.3-.2-3.9 1 1-3.8-.2-.3a9.7 9.7 0 1 1 8.3 4.7Zm5.3-7.2c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2-.2.3-.7.9-.8 1.1-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.6.1-.2.1-.4 0-.6-.1-.2-.7-1.6-1-2.2-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.3 3.5 5.6 4.9.8.3 1.4.5 1.9.6.8.3 1.5.2 2.1.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.2-.3-.2-.6-.3Z"/>
               </svg>
-              <span><strong>International</strong><small>+1 929 644 9065</small></span><b aria-hidden="true">↗</b>
+              <span><strong>International</strong> <small>+1 929 644 9065</small></span><b aria-hidden="true">↗</b>
             </a>
           </div>
         </div>
         <form data-reveal class="project-brief reveal" id="project-brief">
-          <div class="project-brief-heading"><span class="section-kicker"><span class="kicker-dot"></span> QUICK BRIEF</span><h3>Not sure what<br>to write?</h3><p>Pick a few options and send it by email or WhatsApp, with the details already filled in.</p></div>
+          <div class="project-brief-heading"><span class="section-kicker"><span class="kicker-dot"></span> QUICK BRIEF</span><h3>Not sure what<br>to write?</h3><p>Pick a few options and send it by email or WhatsApp, with the details already filled in.</p>
+            <div class="brief-preview"><span>YOUR MESSAGE</span><p data-brief-preview>Hi Umar,</p></div></div>
           <div class="brief-steps" aria-label="Project brief steps"><span><b>01</b> Pick a type</span><span><b>02</b> Add a short note</span><span><b>03</b> Send it</span></div>
           <div class="brief-fields"><label class="brief-name">Your name<input name="name" type="text" autocomplete="name" placeholder="So I know who I'm talking to"></label><label>Your project type<select name="type"><option>Flutter mobile app</option><option>Responsive website</option><option>Firebase / API integration</option><option>App improvement</option></select></label><label>Timeline<select name="timeline"><option>Exploring an idea</option><option>1–4 weeks</option><option>1–3 months</option><option>Flexible</option></select></label><label class="brief-message">What are you building?<textarea name="message" rows="3" placeholder="What are you building, and who is it for?"></textarea></label></div>
-          <div class="brief-actions"><button class="button button-lime" type="submit" name="via" value="email">Send by email <span class="button-arrow" aria-hidden="true">↗</span></button><button class="button button-ghost" type="submit" name="via" value="whatsapp">Send on WhatsApp <span class="button-arrow" aria-hidden="true">↗</span></button></div><span class="brief-status" role="status" aria-live="polite"></span>
+          <div class="brief-actions"><button class="button button-lime" type="submit" name="via" value="email">Send by email <span class="button-arrow" aria-hidden="true">↗</span></button><button class="button button-ghost" type="submit" name="via" value="whatsapp">Send on WhatsApp <span class="button-arrow" aria-hidden="true">↗</span></button><button class="brief-copy" type="button" data-brief-copy>Copy message</button></div><span class="brief-status" role="status" aria-live="polite"></span>
         </form>
         <div class="contact-bottom-note" aria-hidden="true">THANKS FOR SCROLLING THIS FAR ✳</div>
       </div>
@@ -787,27 +763,27 @@
 
     </div>
   </main>
-  <footer class="site-footer">
-    <div class="container footer-inner"><a href="#top" class="footer-brand"
-        aria-label="Back to top">umar<span>✳</span></a>
-      <p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN · AVAILABLE FOR PROJECTS</span></p><nav class="footer-sitemap" aria-label="Footer sitemap"><a href="#work">Projects</a><a href="#services">Services</a><a href="#process">Process</a><a href="#about">About</a><a href="#expertise">Toolkit</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
-      <div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a
-          href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a
-          href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank"
-          rel="noopener noreferrer">LINKEDIN ↗</a><a href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">RESUME ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a>
+  <footer class="site-footer site-footer--home">
+    <div class="container footer-grid">
+      <div class="footer-lead"><a href="#top" class="footer-brand" aria-label="umar, back to top">umar<span>✳</span></a>
+        <p>Flutter apps and websites.<br>Based in Pakistan, working remotely.</p></div>
+      <nav class="footer-col" aria-label="Footer sitemap"><strong>Explore</strong><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></nav>
+      <div class="footer-col"><strong>Case studies</strong><a href="/projects/beautify/">Beautify</a><a href="/projects/magnet-masala/">Magnet Masala</a><a href="/projects/pulse/">Pulse</a></div>
+      <div class="footer-col"><strong>Elsewhere</strong><a href="mailto:umar@umarsaeedqureshi.com">Email</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a></div>
+      <div class="footer-base"><p>© <span id="year">2026</span> UMAR SAEED QURESHI</p><button class="lab-palette-hint" type="button" data-palette-open hidden>Jump anywhere <kbd>Ctrl K</kbd></button><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div>
     </div>
   </footer>
-  <script src="script.js?v=20261109-4" defer></script>
-  <script src="depot-content.js?v=20261109-4" defer></script>
-  <script src="depot.js?v=20261109-4" defer></script>
-  <script src="cursor-scrub-video.js?v=20261105-2" defer></script>
-  <script src="effects.js?v=20261109-4" defer></script>
+  <script src="script.js?v=20261206-2" defer></script>
+  <script src="depot-content.js?v=20261206-2" defer></script>
+  <script src="depot.js?v=20261206-2" defer></script>
+  <script src="cursor-scrub-video.js?v=20261206-2" defer></script>
+  <script src="effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="animations.js?v=20261109-4" defer></script>
+  <script src="animations.js?v=20261206-2" defer></script>
+  <script src="lab.js?v=20261206-2" defer></script>
 </body>
 
 </html>

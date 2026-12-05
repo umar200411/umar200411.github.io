@@ -37,7 +37,8 @@ document.addEventListener('click', event => {
   if (!button) return;
   const next = rootElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
   try { localStorage.setItem('theme', next); } catch { /* private mode: the choice lasts for this page only */ }
-  if (!document.startViewTransition || reduceMotion.matches) {
+  // Phones switch instantly: the circular reveal snapshots the whole page, which is slow to respond on touch devices.
+  if (!document.startViewTransition || reduceMotion.matches || coarsePointer.matches) {
     applyTheme(next);
     return;
   }
@@ -146,7 +147,10 @@ function updateScrollUI() {
   header?.classList.toggle('scrolled', scrollY > 14);
   // The hero has its own navigation; the compact header takes over once it scrolls away.
   const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight - 120 : 0;
-  header?.classList.toggle('is-visible', scrollY > heroBottom);
+  const headerVisible = scrollY > heroBottom;
+  header?.classList.toggle('is-visible', headerVisible);
+  // While it is parked off-screen, the compact header (and its menu button) stays out of the tab order.
+  if (header && heroSection) header.inert = !headerVisible && !document.body.classList.contains('menu-open');
   scrollPending = false;
 }
 window.addEventListener('scroll', () => {
@@ -158,6 +162,13 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 updateScrollUI();
 
+// With room for every step side by side, all four start open; smaller screens keep one open.
+if (window.matchMedia('(min-width: 1200px)').matches) {
+  document.querySelectorAll('.process-step').forEach(step => {
+    step.classList.add('is-open');
+    step.querySelector('.process-trigger')?.setAttribute('aria-expanded', 'true');
+  });
+}
 document.querySelectorAll('.process-trigger').forEach(trigger => {
   trigger.addEventListener('click', () => {
     const step = trigger.closest('.process-step');
@@ -250,14 +261,10 @@ if (phoneShowcase && !reduceMotion.matches) {
   requestShowcaseUpdate();
 }
 
-// Fallback motion (CSS + IntersectionObserver). animations.js replaces it when GSAP loads;
-// both run their setup before DOMContentLoaded, so the check below is reliable.
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.PortfolioMotion?.active) return;
-  document.documentElement.classList.remove('motion-wait');
-  setupFallbackMotion();
-});
-function setupFallbackMotion() {
+// Section reveals: IntersectionObserver adds `in-view` and CSS does a short fade-up from a
+// slight blur (transform, opacity and filter only). The GSAP layer leaves reveals to this.
+document.addEventListener('DOMContentLoaded', setupReveals);
+function setupReveals() {
 const statNumbers = document.querySelectorAll('.stat-number[data-count]');
 if ('IntersectionObserver' in window) {
   const statsObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -281,12 +288,11 @@ if ('IntersectionObserver' in window && !reduceMotion.matches) {
       }
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
-  revealElements.forEach((element, index) => {
-    // Small stagger only within short groups so scrolling stays responsive.
-    if (element.matches('.skill-card, .process-step, .experience-item')) {
-      const siblings = [...element.parentElement.children];
-      element.style.setProperty('--reveal-delay', `${siblings.indexOf(element) * 55}ms`);
-    }
+  revealElements.forEach(element => {
+    // Siblings that arrive together are staggered (capped so long grids don't drag).
+    const siblings = [...element.parentElement.children].filter(child => child.classList.contains('reveal'));
+    const index = siblings.indexOf(element);
+    if (siblings.length > 1) element.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
     observer.observe(element);
   });
   // A fast flick or anchor jump can carry a short element past the viewport between frames,
@@ -309,7 +315,7 @@ if ('IntersectionObserver' in window && !reduceMotion.matches) {
 }
 
 
-// Subtle 3D tilt and magnetic buttons on desktop only (the hero light lives in effects.js).
+// Subtle 3D tilt on cards, desktop only (magnetic buttons live in animations.js).
 if (finePointer.matches && !reduceMotion.matches) {
   document.querySelectorAll('.tilt-card').forEach(card => {
     let rect;
@@ -328,20 +334,6 @@ if (finePointer.matches && !reduceMotion.matches) {
     });
   });
 
-  document.querySelectorAll('.magnetic').forEach(button => {
-    let rect;
-    button.addEventListener('pointermove', event => {
-      rect ??= button.getBoundingClientRect();
-      button.style.setProperty('--mx', `${((event.clientX - rect.left - rect.width / 2) * 0.13).toFixed(1)}px`);
-      button.style.setProperty('--my', `${((event.clientY - rect.top - rect.height / 2) * 0.13).toFixed(1)}px`);
-    }, { passive: true });
-    button.addEventListener('pointerenter', () => { rect = button.getBoundingClientRect(); }, { passive: true });
-    button.addEventListener('pointerleave', () => {
-      rect = undefined;
-      button.style.setProperty('--mx', '0px');
-      button.style.setProperty('--my', '0px');
-    });
-  });
 }
 
 if (coarsePointer.matches) {
@@ -373,20 +365,28 @@ const stateTitle = document.querySelector('[data-state-title]');
 const stateCopy = document.querySelector('[data-state-copy]');
 const stateButtons = document.querySelectorAll('[data-state]');
 const stateMessages = {
-    idle: ['Ready to book', 'Pick a state below, or run the full flow.'],
-  loading: ['Checking availability…', 'Looking for open time slots.'],
-  success: ['Booking confirmed', 'Saturday, 4:00 PM. See you then!'],
-  error: ['Could not complete booking', 'That slot was just taken. Pick another time.']
+  idle: ['Ready to book', 'Pick a state below, or run the full flow.', 'Run booking flow'],
+  loading: ['Checking availability…', 'Looking for open time slots.', 'Checking…'],
+  success: ['Booking confirmed', 'Saturday, 4:00 PM. See you then!', 'Book another'],
+  error: ['Could not complete booking', 'The connection dropped. Nothing was booked.', 'Try again'],
+  empty: ['No open times on Saturday', 'Every slot is taken. Check another day.', 'Check Sunday']
 };
+const stateLabel = document.querySelector('[data-state-label]');
 const stateDemo = document.querySelector('.state-demo');
 let bookingFlowTimer = 0;
 function setLabState(state) {
   const message = stateMessages[state];
   if (!message) return;
-    stateButtons.forEach(item => item.classList.toggle('is-selected', item.dataset.state === state && !item.classList.contains('state-trigger')));
+  stateButtons.forEach(item => {
+    if (item.classList.contains('state-trigger')) return;
+    const selected = item.dataset.state === state;
+    item.classList.toggle('is-selected', selected);
+    item.setAttribute('aria-pressed', String(selected));
+  });
   const apply = () => {
     if (stateTitle) stateTitle.textContent = message[0];
     if (stateCopy) stateCopy.textContent = message[1];
+    if (stateLabel) stateLabel.textContent = message[2];
     stateDemo?.setAttribute('data-active-state', state);
   };
   // The motion layer crossfades between states; otherwise a small CSS transition plays.
@@ -400,20 +400,30 @@ function setLabState(state) {
     requestAnimationFrame(() => stateDemo.classList.add('state-changing'));
   }
 }
+let bookingRuns = 0;
 stateButtons.forEach(button => button.addEventListener('click', () => {
+  const startedFrom = stateDemo?.dataset.activeState;
   window.clearTimeout(bookingFlowTimer);
   setLabState(button.dataset.state);
-  // "Run booking flow" plays the whole sequence: loading, then a confirmed booking.
+  // The main button plays the whole story. The first run fails so the retry has something to
+  // recover from; every run after that (retry, another day, book another) ends in a booking.
   if (button.classList.contains('state-trigger')) {
-    bookingFlowTimer = window.setTimeout(() => setLabState('success'), reduceMotion.matches ? 600 : 1700);
+    const outcome = bookingRuns === 0 && startedFrom === 'idle' ? 'error' : 'success';
+    bookingRuns += 1;
+    bookingFlowTimer = window.setTimeout(() => setLabState(outcome), reduceMotion.matches ? 600 : 1500);
   }
 }));
+document.querySelector('[data-state-reset]')?.addEventListener('click', () => {
+  window.clearTimeout(bookingFlowTimer);
+  bookingRuns = 0;
+  setLabState('idle');
+});
 
 const projectFilters = document.querySelectorAll('.project-filter');
 const projectCards = document.querySelectorAll('[data-project-type]');
 projectFilters.forEach(filter => filter.addEventListener('click', () => {
   const selected = filter.dataset.filter;
-    projectFilters.forEach(item => item.classList.toggle('is-active', item === filter));
+    projectFilters.forEach(item => { item.classList.toggle('is-active', item === filter); item.setAttribute('aria-pressed', String(item === filter)); });
   const matchesFilter = card => selected === 'all' || card.dataset.projectType.split(' ').includes(selected);
   // The motion layer reflows the list with GSAP Flip; otherwise cards toggle with a short CSS fade.
   if (window.PortfolioMotion?.filterProjects?.([...projectCards], matchesFilter)) return;
@@ -430,18 +440,44 @@ projectFilters.forEach(filter => filter.addEventListener('click', () => {
 }));
 
 const projectBrief = document.querySelector('#project-brief');
-projectBrief?.addEventListener('submit', event => {
-  event.preventDefault();
+// The draft lives in the form only: it is never stored, and the preview is plain text.
+const briefPreview = document.querySelector('[data-brief-preview]');
+function briefMessage() {
   const data = new FormData(projectBrief);
   const name = String(data.get('name') || '').trim();
-  const body = [
+  return { name, body: [
     name ? `Hi Umar, I'm ${name}.` : 'Hi Umar,',
     '',
     `Project type: ${data.get('type')}`,
     `Timeline: ${data.get('timeline')}`,
     '',
     String(data.get('message') || '').trim() || 'I would like to discuss a project.'
-  ].join('\n');
+  ].join('\n') };
+}
+function updateBriefPreview() { if (briefPreview) briefPreview.textContent = briefMessage().body; }
+if (projectBrief) {
+  updateBriefPreview();
+  projectBrief.addEventListener('input', updateBriefPreview);
+  projectBrief.querySelector('[data-brief-copy]')?.addEventListener('click', async () => {
+    const status = projectBrief.querySelector('.brief-status');
+    const { body } = briefMessage();
+    try {
+      await navigator.clipboard.writeText(body);
+      if (status) status.textContent = 'Message copied.';
+    } catch {
+      // Clipboard blocked: select the preview so it can be copied by hand.
+      const range = document.createRange();
+      range.selectNodeContents(briefPreview);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (status) status.textContent = 'Select the message and copy it.';
+    }
+  });
+}
+projectBrief?.addEventListener('submit', event => {
+  event.preventDefault();
+  const { name, body } = briefMessage();
   const status = projectBrief.querySelector('.brief-status');
   if (event.submitter?.value === 'whatsapp') {
     if (status) status.textContent = 'Opening WhatsApp…';
@@ -458,7 +494,7 @@ document.addEventListener('click', event => {
   const link = event.target.closest?.('[data-brief-type]');
   if (!link || !projectBrief) return;
   const typeSelect = projectBrief.querySelector('select[name="type"]');
-  if (typeSelect) typeSelect.value = link.dataset.briefType;
+  if (typeSelect) { typeSelect.value = link.dataset.briefType; updateBriefPreview(); }
   projectBrief.classList.remove('is-highlighted');
   requestAnimationFrame(() => projectBrief.classList.add('is-highlighted'));
 });

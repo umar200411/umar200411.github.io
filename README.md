@@ -8,6 +8,11 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 - `site.css` — shared design system with light and dark themes (tokens, header, sections, footer) for every page
 - `depot.css` — the interactive container-depot hero
 - `case-study.css` — Beautify, Magnet Masala, and Pulse case-study pages
+- `refresh.css` — the 2026 refresh, loaded last on every page: self-hosted fonts, larger depot containers, tighter section rhythm, fuller project cards, State Lab slots, FAQ and footer layouts. Remove its `<link>` to compare with the older styling
+- `assets/illustrations/` — drawn concept art for Pulse (labelled as illustrations, never as screenshots)
+- `lab.css` / `lab.js` — the "precision tech lab" layer, loaded last: aurora glow, film grain, glass rims with a turning gradient border on hover, gradient sweep on accent words, decoding mono eyebrows, pointer tilt and sheen on mock-ups, depot HUD (corner brackets, status readout, scan line), press ripple, cross-page View Transitions and a Ctrl K / ⌘K command palette. All decorative: static with reduced motion, lighter on phones, off on `fx-lite` devices
+- `404.html` — custom not-found page (GitHub Pages serves it automatically; `.htaccess` points Apache at it)
+- `docs/TODO-umar.md` — every placeholder that still needs real facts
 - `script.js` — sticky header, mobile menu, reveal animations, galleries, copy-email interaction
 - `effects.js` — visual effects layer: hero starfield, contact particle field, hero/card pointer spotlights, floating back-to-top progress ring, and off-screen animation pausing. Effects scale to the device (fewer particles, 30 fps and capped pixel density on touch devices, static on low-power devices that the inline head script flags with `fx-lite`) and render a single still frame for `prefers-reduced-motion`
 - Images: pages load the `.webp` versions of the portrait and screenshots (about 83% smaller); the original `.png`/`.jpg` files stay for social-preview tags and as source files
@@ -39,43 +44,30 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 
 ## Easiest way to preview
 
-Double-click `index.html` and open it in Chrome.
+```sh
+npm ci
+npm start        # http://127.0.0.1:4173
+npm test         # Chromium; npm run test:all-browsers adds Firefox and WebKit
+```
 
-## Recommended launch setup — Hostinger
+Double-clicking `index.html` also works for the homepage; the case studies need the local server.
 
-### 1. Configure the domain and SSL
+## Hosting — GitHub Pages (live)
 
-The production domain is `https://umarsaeedqureshi.com`. In Hostinger, point the domain to the hosting account, enable the SSL certificate, and force HTTPS.
+The site is live at `https://umarsaeedqureshi.com`, served by GitHub Pages from the `main` branch (repository root) of `umar200411/umar200411.github.io`. The `CNAME` file holds the custom domain and `.nojekyll` makes Pages serve the files as they are.
 
-### 2. Upload the website
-
-Upload the **contents** of this repository directly into Hostinger's `public_html` directory. `index.html` must be directly inside `public_html`, with `assets` beside it. Include the root `favicon.ico`, the `assets/favicon-48.png`, `assets/favicon-96.png`, and `assets/social-preview.png` files.
-
-The included `.htaccess` enables HTTPS redirects, compression, browser caching, and baseline security headers on Hostinger's Apache server.
-
-### 3. Professional email
-After configuring your domain, use Google Workspace if you want Gmail with a professional address.
-
-Examples:
-- `hello@yourdomain.com`
-- `umar@yourdomain.com`
-- `work@yourdomain.com`
-
-Your existing Gmail can remain your recovery/personal email.
-
-### 3. Before publishing
-
-Verify the home page, mobile menu, email buttons, Google Play link, GitHub and LinkedIn links, HTTPS redirect, and social preview. Submit `https://umarsaeedqureshi.com/sitemap.xml` to Google Search Console after the domain is live.
+- **Publishing:** work on a branch, open a pull request, and merge it into `main`. Pages rebuilds within a minute or two. Anything pushed to `main` goes live.
+- **404:** Pages serves `404.html` for missing URLs automatically.
+- **HTTPS and compression:** handled by GitHub Pages (enable "Enforce HTTPS" in the repository's Pages settings). `.htaccess` is only used if the site is ever moved to an Apache host such as Hostinger; Pages ignores it.
+- **Cache busting:** stylesheets and scripts are linked with `?v=YYYYMMDD-n`. Bump it in every page when you change CSS or JS so returning visitors get the new files.
+- **After a release:** check the home page, a case study, the mobile menu, email/WhatsApp links and the Google Play link on the live domain. Submit `https://umarsaeedqureshi.com/sitemap.xml` in Google Search Console if the pages changed.
 
 ## Suggested next upgrades
 
-- Real screenshots from Beautify
+- Fill in the placeholders listed in `docs/TODO-umar.md` (stats, job titles and dates, education, case-study results, code links)
+- Fresh, uncropped Beautify screenshots at 2×
+- Testimonials from clients or managers (the section is ready and hidden)
 - 2–4 additional project case studies
-- Downloadable CV
-- Testimonials/recommendations from clients or managers
-- Contact form connected to Formspree, Netlify Forms, or your own backend
-- Google Analytics / privacy-friendly analytics
-- Custom domain email
 
 
 ## Your final setup
@@ -86,4 +78,4 @@ Verify the home page, mobile menu, email buttons, Google Play link, GitHub and L
 
 ## Portfolio Depot and cursor character
 
-The hero's 3D shipping-container depot is powered by `depot.js` and `depot.css`. Selected portfolio summaries appear in a separate accessible content dock, while the complete original page sections below retain their galleries, filters, State Lab, and contact interactions. Pulse is the featured Flutter project and has one case study at `projects/pulse/`, linked from both the Work container and project gallery. Pulse screenshots and app source were not present in this repository, so its image areas are explicitly labeled placeholders and feature details are presented as evolving product scope rather than verified shipped functionality. Add authentic media files under `assets/projects/pulse/` and update `pulse-media.js`; the page's image slots will use them while retaining placeholders for unset or failed files. Character video scrubbing is implemented as a dependency-free native module in `cursor-scrub-video.js`. The current stage uses `assets/character-still.png`; the matching cursor video has not been supplied, so no eye/head tracking is simulated. See [the CursorScrubVideo guide](docs/cursor-scrub-video.md) for asset preparation and verification details.
+The hero's 3D shipping-container depot is powered by `depot.js` and `depot.css`. Selected portfolio summaries appear in a separate accessible content dock, while the complete original page sections below retain their galleries, filters, State Lab, and contact interactions. Beautify is the featured project; Pulse (in development) has a concept case study at `projects/pulse/`. Pulse screenshots and app source were not present in this repository, so its image areas are explicitly labeled placeholders and feature details are presented as evolving product scope rather than verified shipped functionality. Add authentic media files under `assets/projects/pulse/` and update `pulse-media.js`; the page's image slots will use them while retaining placeholders for unset or failed files. Character video scrubbing is implemented as a dependency-free native module in `cursor-scrub-video.js`. The current stage uses responsive exports of `assets/character-still.png` (`character-still-{480,800,1200,1672}.{avif,webp}`); the matching cursor video has not been supplied, so no eye/head tracking is simulated. See [the CursorScrubVideo guide](docs/cursor-scrub-video.md) for asset preparation and verification details.

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <!-- Concept illustration of the Living Sky idea. Not a screenshot of the app. -->
+  <defs>
+    <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b22"/><stop offset=".6" stop-color="#1b2260"/><stop offset="1" stop-color="#3c3a86"/></linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a6b"/><stop offset=".45" stop-color="#6857b4"/><stop offset=".75" stop-color="#d9829f"/><stop offset="1" stop-color="#ffc07f"/></linearGradient>
+    <radialGradient id="g"><stop offset="0" stop-color="#ffe0ae" stop-opacity=".85"/><stop offset="1" stop-color="#ffe0ae" stop-opacity="0"/></radialGradient>
+    <radialGradient id="m"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>.day{animation:day 16s ease-in-out infinite}.sun{animation:sun 16s ease-in-out infinite}.moon{animation:moon 16s ease-in-out infinite}.stars{animation:stars 16s ease-in-out infinite}.c{animation:c 30s linear infinite alternate}@keyframes day{0%,100%{opacity:1}50%{opacity:0}}@keyframes stars{0%,100%{opacity:.15}50%{opacity:1}}@keyframes sun{0%,100%{transform:translate(0,0)}50%{transform:translate(150px,300px)}}@keyframes moon{0%,100%{transform:translate(-120px,320px)}50%{transform:translate(0,0)}}@keyframes c{to{transform:translateX(90px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}.moon{display:none}}</style>
+  <rect width="800" height="500" fill="url(#n)"/><rect class="day" width="800" height="500" fill="url(#d)"/>
+  <g class="stars" fill="#fff" opacity=".4"><circle cx="70" cy="60" r="1.6"/><circle cx="160" cy="130" r="1.2"/><circle cx="240" cy="46" r="1.8"/><circle cx="330" cy="110" r="1.1"/><circle cx="420" cy="52" r="1.5"/><circle cx="500" cy="140" r="1.2"/><circle cx="590" cy="38" r="1.7"/><circle cx="660" cy="120" r="1.2"/><circle cx="740" cy="70" r="1.6"/><circle cx="110" cy="210" r="1.1"/><circle cx="700" cy="210" r="1.2"/></g>
+  <g class="sun"><circle cx="500" cy="210" r="150" fill="url(#g)"/><circle cx="500" cy="210" r="46" fill="#ffe7bf"/></g>
+  <g class="moon"><circle cx="290" cy="140" r="90" fill="url(#m)"/><circle cx="290" cy="140" r="30" fill="#e6eeff"/><circle cx="280" cy="132" r="6" fill="#c6d4f2"/><circle cx="298" cy="150" r="4" fill="#c6d4f2"/></g>
+  <g class="c" fill="#fff" opacity=".16"><rect x="90" y="236" width="170" height="20" rx="10"/><rect x="130" y="220" width="90" height="20" rx="10"/><rect x="560" y="286" width="150" height="18" rx="9"/><rect x="600" y="272" width="70" height="18" rx="9"/></g>
+  <path d="M0 372l120-104 86 66 130-146 126 132 92-70 246 150v100H0z" fill="#312a70" opacity=".9"/>
+  <path d="M0 430l170-92 130 60 180-100 150 82 170-50v170H0z" fill="#1a1845"/>
+  <path d="M0 470l220-50 220 40 180-44 180 34v50H0z" fill="#0c0e26"/>
+</svg>

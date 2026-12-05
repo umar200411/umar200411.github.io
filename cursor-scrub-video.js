@@ -26,7 +26,12 @@
       this.mediaQueryMotion = matchMedia('(prefers-reduced-motion: reduce)');
       this.mediaQueryHover = matchMedia('(hover: none)');
 
-      this.poster = document.createElement('img');
+      // A responsive <img> already in the markup (inside an optional <picture>) is reused as the
+      // poster, so the still shows without JavaScript and keeps its srcset/AVIF sources.
+      const existingPoster = root.querySelector('img.cursor-scrub-poster');
+      this.posterHolder = existingPoster ? (existingPoster.closest('picture') || existingPoster) : null;
+      this.adoptedPoster = Boolean(existingPoster);
+      this.poster = existingPoster || document.createElement('img');
       this.poster.className = 'cursor-scrub-poster';
       this.poster.alt = '';
       this.poster.setAttribute('aria-hidden', 'true');
@@ -52,7 +57,7 @@
       this.emptyMessage.className = 'cursor-scrub-empty';
       this.emptyMessage.textContent = 'Add a video file';
       this.emptyMessage.setAttribute('aria-hidden', 'true');
-      this.root.replaceChildren(this.poster, this.video, this.emptyMessage);
+      this.root.replaceChildren(this.posterHolder || this.poster, this.video, this.emptyMessage);
 
       this._onPointerMove = event => this._readPointer(event);
       this._onSeeking = () => { this.seeking = true; };
@@ -219,7 +224,7 @@
         this.emptyMessage.textContent = 'Add a video file';
         let absolutePoster = poster;
         try { absolutePoster = new URL(poster, document.baseURI).href; } catch { /* Let the image error event activate the fallback message. */ }
-        if (this.poster.src !== absolutePoster) this.poster.src = poster;
+        if (!this.adoptedPoster && this.poster.src !== absolutePoster) this.poster.src = poster;
         this.poster.style.opacity = this.options.showPoster ? '1' : '0';
         this.emptyMessage.style.display = this.posterFailed ? 'grid' : 'none';
       } else {

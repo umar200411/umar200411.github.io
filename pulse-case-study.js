@@ -10,7 +10,7 @@
   document.querySelectorAll('[data-pulse-media-slot]').forEach(slot => {
     const key = slot.dataset.pulseMediaSlot;
     const src = media[key];
-    if (typeof src !== 'string' || !src.trim()) return;
+    if (typeof src !== 'string' || !src.trim()) { if (slot.matches('.pulse-screen-placeholder')) slot.hidden = true; return; }
     const image = document.createElement('img');
     image.alt = labels[key] || 'Pulse application screenshot';
     image.loading = key === 'dashboard' && slot.classList.contains('pulse-hero-visual') ? 'eager' : 'lazy';
@@ -18,12 +18,12 @@
     image.addEventListener('load', () => {
       slot.classList.add('has-authentic-media');
       slot.setAttribute('aria-label', image.alt);
-      const label = slot.querySelector('.pulse-visual-message > span, .pulse-living-placeholder > span, .pulse-screen-placeholder > span');
-      if (label) label.textContent = 'APP SCREEN';
-      const topLine = slot.querySelector('.pulse-visual-topline');
-      if (topLine) topLine.textContent = 'PULSE / APP SCREEN';
-      const caption = slot.querySelector('.pulse-visual-caption');
-      if (caption) caption.textContent = 'PULSE APP';
+      slot.querySelectorAll('.concept-phone, img:not(:first-child)').forEach(el => el.remove());
+      const caption = slot.querySelector('.pulse-visual-caption, figcaption');
+      if (caption) caption.textContent = 'PULSE / APP SCREEN';
+      // The gallery stays out of the page until it has at least one real screen to show.
+      const gallery = slot.closest('.pulse-screen-gallery');
+      if (gallery) gallery.hidden = false;
     }, {once:true});
     image.addEventListener('error', () => image.remove(), {once:true});
     slot.prepend(image);
@@ -33,7 +33,7 @@
   const params = new URLSearchParams(window.location.search);
   if (params.get('from') !== 'depot') return;
   document.querySelectorAll('[data-pulse-back]').forEach(link => {
-    link.href = '/#depot-work';
+    link.href = '/?depot=work#top';
     link.textContent = link.classList.contains('pulse-back-link') ? '← Back to Work container' : '← Back to Work container';
   });
 })();
