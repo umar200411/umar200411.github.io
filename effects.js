@@ -54,7 +54,8 @@
       this.resize();
     }
 
-    get animated() { return !reduceMotion.matches && !lite; }
+    // Phones and tablets get a single still frame: the CSS aurora carries the ambient motion there.
+    get animated() { return !reduceMotion.matches && !lite && !coarse; }
 
     sync() {
       const run = this.visible && !document.hidden && this.animated;
@@ -335,9 +336,11 @@
   /* ---------- Cards: a soft light that follows the pointer ---------- */
   if (finePointer.matches && !reduceMotion.matches) {
     const selector = [
-      '.project-card', '.skill-card', '.service-card', '.now-grid article', '.working-points article',
+      '.project-card', '.skill-card', '.service-card',
       '.process-step', '.experience-item', '.state-demo', '.state-architecture',
-      '.contact-channel', '.case-feature-grid article', '.pulse-feature-card', '.pulse-design-principles article'
+      '.contact-channel', '.case-feature-grid article', '.pulse-feature-card', '.pulse-design-principles article',
+      '.case-challenges article', '.process-principles li', '.next-project-link', '.hero-path', '.about-now',
+      '.experience-cta', '.case-results li', '.faq-item', '.project-brief'
     ].join(',');
     document.querySelectorAll(selector).forEach(card => card.classList.add('fx-spot'));
     let frame = 0;

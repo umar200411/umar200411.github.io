@@ -6,6 +6,16 @@
 @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/space-grotesk.woff2") format("woff2"); font-weight: 500 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Size-matched local fallbacks: text keeps its size when the web fonts swap in, so the swap
+   causes no layout shift and does not count as a new, larger paint. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); size-adjust: 109%; ascent-override: 90.28%; descent-override: 26.79%; line-gap-override: 0%; }
+:root {
+  --display: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
+  --body: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --depot-font-display: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
+  --depot-font-body: "Inter", "Inter Fallback", system-ui, sans-serif;
+}
 
 :root { --max: 1280px; --soft: #8f98b5; --header-bg: rgba(5, 7, 15, .92); --section-y: clamp(64px, 7.4vw, 104px); }
 :root[data-theme="light"] { --soft: #566076; --header-bg: rgba(244, 246, 251, .94); }

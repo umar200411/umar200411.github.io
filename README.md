@@ -10,6 +10,9 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 - `case-study.css` — Beautify, Magnet Masala, and Pulse case-study pages
 - `refresh.css` — the 2026 refresh, loaded last on every page: self-hosted fonts, larger depot containers, tighter section rhythm, fuller project cards, State Lab slots, FAQ and footer layouts. Remove its `<link>` to compare with the older styling
 - `assets/illustrations/` — drawn concept art for Pulse (labelled as illustrations, never as screenshots)
+- `lab.css` / `lab.js` — the "precision tech lab" layer, loaded last: aurora glow, film grain, glass rims with a turning gradient border on hover, gradient sweep on accent words, decoding mono eyebrows, pointer tilt and sheen on mock-ups, depot HUD (corner brackets, status readout, scan line), press ripple, cross-page View Transitions and a Ctrl K / ⌘K command palette. All decorative: static with reduced motion, lighter on phones, off on `fx-lite` devices
+- `404.html` — custom not-found page (GitHub Pages serves it automatically; `.htaccess` points Apache at it)
+- `docs/TODO-umar.md` — every placeholder that still needs real facts
 - `script.js` — sticky header, mobile menu, reveal animations, galleries, copy-email interaction
 - `effects.js` — visual effects layer: hero starfield, contact particle field, hero/card pointer spotlights, floating back-to-top progress ring, and off-screen animation pausing. Effects scale to the device (fewer particles, 30 fps and capped pixel density on touch devices, static on low-power devices that the inline head script flags with `fx-lite`) and render a single still frame for `prefers-reduced-motion`
 - Images: pages load the `.webp` versions of the portrait and screenshots (about 83% smaller); the original `.png`/`.jpg` files stay for social-preview tags and as source files

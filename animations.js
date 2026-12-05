@@ -1,9 +1,8 @@
 /* ==========================================================================
    Motion layer: GSAP (ScrollTrigger, Flip) + Lenis.
    Driven by data attributes in the HTML:
-     data-reveal        fade up once when scrolled into view (siblings stagger)
-     data-split="words" hero headline revealed word by word (spaces stay outside the spans)
-     data-count         number counts up from 0 once
+     (reveals are CSS + IntersectionObserver in script.js; the hero entrance is CSS only,
+      so the hero text is painted straight away and LCP never waits for this file)
      data-magnetic      subtle magnetic pull (fine pointers only)
      data-type-lines    terminal lines type out once
      data-journey       vertical line draws on scroll; items fade in as it reaches them
@@ -17,11 +16,9 @@
   'use strict';
 
   const root = document.documentElement;
-  const heroWaiting = root.classList.contains('motion-wait');
-  const releaseHero = () => root.classList.remove('motion-wait');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const { gsap, ScrollTrigger, Flip, Lenis } = window;
-  if (reduced || !gsap || !ScrollTrigger) { releaseHero(); return; }
+  if (reduced || !gsap || !ScrollTrigger) return;
   gsap.registerPlugin(...[ScrollTrigger, Flip].filter(Boolean));
 
   /* ---------- Global timing tokens: tweak motion here ---------- */
@@ -71,81 +68,15 @@
     if (event.detail === 0) { if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
   });
 
-  // Thin scroll-progress bar at the very top.
-  const bar = make('div', 'motion-progress');
-  document.body.append(bar);
-  const setBar = gsap.quickSetter(bar, 'scaleX');
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => setBar(self.progress) });
-
-  /* ---------- Count-up helper ---------- */
-  const countUp = el => {
-    if (el.dataset.counted) return;
-    el.dataset.counted = 'true';
-    const target = Number(el.dataset.count);
-    const digits = el.textContent.trim().length;
-    const value = { n: 0 };
-    el.textContent = '0'.padStart(digits, '0');
-    gsap.to(value, { n: target, duration: 1.1, ease: 'power2.out', onUpdate: () => { el.textContent = String(Math.round(value.n)).padStart(digits, '0'); } });
-  };
-
-  /* ---------- 2. Hero: headline by lines, then copy and CTAs, then stats ---------- */
-  const intro = document.querySelector('.depot-intro');
-  if (intro && heroWaiting) {
-    root.classList.add('motion-hero');
-    releaseHero();
-    const headline = intro.querySelector('[data-split]');
-    const kicker = intro.querySelector('.depot-kicker');
-    const rest = [...intro.children].filter(child => child !== headline && child !== kicker);
-    const heroCounts = [...intro.querySelectorAll('[data-count]')];
-    heroCounts.forEach(el => { el.dataset.final = el.textContent; });
-    gsap.from(kicker, { opacity: 0, y: MOTION.offset, clearProps: clear });
-    // Words are animated one by one. They are already separate spans in the HTML with real
-    // spaces between them, so nothing is re-split and no space can be lost at any width.
-    const words = headline ? [...headline.querySelectorAll('.w')] : [];
-    if (words.length) {
-      gsap.from(words, { yPercent: 60, opacity: 0, filter: 'blur(8px)', duration: 0.8, stagger: 0.07, delay: 0.1, clearProps: 'opacity,transform,filter' });
-    } else if (headline) {
-      gsap.from(headline, { opacity: 0, y: MOTION.offset, delay: 0.1, clearProps: clear });
-    }
-    gsap.from(rest, { opacity: 0, y: MOTION.offset, stagger: MOTION.stagger, delay: 0.45, clearProps: clear, onStart: () => heroCounts.forEach(countUp) });
-  } else {
-    releaseHero();
-    document.querySelectorAll('.depot-intro [data-count]').forEach(el => { el.dataset.counted = 'true'; });
-  }
-
   /* ---------- 5. Depot containers: staggered drop-in ---------- */
   const pile = document.querySelector('.depot-container-pile');
-  if (pile && (heroWaiting || pile.getBoundingClientRect().top > innerHeight)) {
+  if (pile) {
     // Only the visual box moves; the measured containers and click targets stay put.
     gsap.from(pile.querySelectorAll('.depot-box'), {
       y: -26, duration: 0.7, stagger: 0.06, clearProps: 'transform',
       scrollTrigger: { trigger: pile, start: 'top 90%', once: true }
     });
   }
-
-  /* ---------- 3. Site-wide scroll reveals ---------- */
-  const headingBlock = el => el.matches('.section-heading, .process-heading, .contact-top');
-  const partsOf = el => headingBlock(el) ? [...el.children].flatMap(child => child.tagName === 'DIV' ? [...child.children] : [child]) : [el];
-  const reveals = [...document.querySelectorAll('[data-reveal]')].filter(el => !el.closest('[data-journey]'));
-  reveals.forEach(el => {
-    if (headingBlock(el)) gsap.set(el, { opacity: 1, y: 0, transition: 'none' });
-    gsap.set(partsOf(el), { opacity: 0, y: MOTION.offset, transition: 'none' });
-  });
-  const reveal = elements => {
-    const fresh = elements.filter(el => !el.dataset.revealed);
-    fresh.forEach(el => { el.dataset.revealed = 'true'; el.classList.add('in-view'); });
-    if (!fresh.length) return;
-    gsap.to(fresh.flatMap(partsOf), { opacity: 1, y: 0, stagger: MOTION.stagger, overwrite: true, clearProps: clear });
-    fresh.filter(headingBlock).forEach(el => gsap.set(el, { clearProps: clear, delay: MOTION.duration + 0.4 }));
-  };
-  ScrollTrigger.batch(reveals, { start: MOTION.start, once: true, onEnter: reveal });
-  motion.reveal = reveal;
-
-  // Stats elsewhere count up once when they appear.
-  document.querySelectorAll('[data-count]').forEach(el => {
-    if (el.dataset.counted) return;
-    ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => countUp(el) });
-  });
 
   /* ---------- 4. Projects: Flip-animated filtering ---------- */
   let filterTimeline = null;
@@ -207,13 +138,6 @@
   if (journey) {
     journey.prepend(make('div', 'journey-track'), make('div', 'journey-line'));
     gsap.fromTo(journey.querySelector('.journey-line'), { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: journey, start: 'top 75%', end: 'bottom 75%', scrub: 0.6 } });
-    journey.querySelectorAll('[data-reveal]').forEach(item => {
-      gsap.set(item, { opacity: 0, y: MOTION.offset, transition: 'none' });
-      ScrollTrigger.create({ trigger: item, start: 'top 75%', once: true, onEnter: () => {
-        item.classList.add('in-view');
-        gsap.to(item, { opacity: 1, y: 0, clearProps: clear });
-      } });
-    });
   }
 
   /* ---------- 8. Process: a connecting line draws through the steps ---------- */

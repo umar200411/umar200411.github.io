@@ -260,14 +260,10 @@ if (phoneShowcase && !reduceMotion.matches) {
   requestShowcaseUpdate();
 }
 
-// Fallback motion (CSS + IntersectionObserver). animations.js replaces it when GSAP loads;
-// both run their setup before DOMContentLoaded, so the check below is reliable.
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.PortfolioMotion?.active) return;
-  document.documentElement.classList.remove('motion-wait');
-  setupFallbackMotion();
-});
-function setupFallbackMotion() {
+// Section reveals: IntersectionObserver adds `in-view` and CSS does a short fade-up from a
+// slight blur (transform, opacity and filter only). The GSAP layer leaves reveals to this.
+document.addEventListener('DOMContentLoaded', setupReveals);
+function setupReveals() {
 const statNumbers = document.querySelectorAll('.stat-number[data-count]');
 if ('IntersectionObserver' in window) {
   const statsObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -291,12 +287,11 @@ if ('IntersectionObserver' in window && !reduceMotion.matches) {
       }
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
-  revealElements.forEach((element, index) => {
-    // Small stagger only within short groups so scrolling stays responsive.
-    if (element.matches('.skill-card, .process-step, .experience-item')) {
-      const siblings = [...element.parentElement.children];
-      element.style.setProperty('--reveal-delay', `${siblings.indexOf(element) * 55}ms`);
-    }
+  revealElements.forEach(element => {
+    // Siblings that arrive together are staggered (capped so long grids don't drag).
+    const siblings = [...element.parentElement.children].filter(child => child.classList.contains('reveal'));
+    const index = siblings.indexOf(element);
+    if (siblings.length > 1) element.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
     observer.observe(element);
   });
   // A fast flick or anchor jump can carry a short element past the viewport between frames,
@@ -319,7 +314,7 @@ if ('IntersectionObserver' in window && !reduceMotion.matches) {
 }
 
 
-// Subtle 3D tilt and magnetic buttons on desktop only (the hero light lives in effects.js).
+// Subtle 3D tilt on cards, desktop only (magnetic buttons live in animations.js).
 if (finePointer.matches && !reduceMotion.matches) {
   document.querySelectorAll('.tilt-card').forEach(card => {
     let rect;
@@ -338,20 +333,6 @@ if (finePointer.matches && !reduceMotion.matches) {
     });
   });
 
-  document.querySelectorAll('.magnetic').forEach(button => {
-    let rect;
-    button.addEventListener('pointermove', event => {
-      rect ??= button.getBoundingClientRect();
-      button.style.setProperty('--mx', `${((event.clientX - rect.left - rect.width / 2) * 0.13).toFixed(1)}px`);
-      button.style.setProperty('--my', `${((event.clientY - rect.top - rect.height / 2) * 0.13).toFixed(1)}px`);
-    }, { passive: true });
-    button.addEventListener('pointerenter', () => { rect = button.getBoundingClientRect(); }, { passive: true });
-    button.addEventListener('pointerleave', () => {
-      rect = undefined;
-      button.style.setProperty('--mx', '0px');
-      button.style.setProperty('--my', '0px');
-    });
-  });
 }
 
 if (coarsePointer.matches) {

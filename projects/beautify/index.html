@@ -11,7 +11,7 @@
     /* Runs before first paint: applies the saved or system theme, enables reveal styling, and picks an effects tier. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -20,11 +20,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -48,9 +45,10 @@
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
   <link rel="preload" as="image" type="image/webp" href="../../assets/projects/beautify/discover.webp" fetchpriority="high">
-  <link rel="stylesheet" href="../../site.css?v=20261205-1">
-  <link rel="stylesheet" href="../../case-study.css?v=20261205-1">
-  <link rel="stylesheet" href="../../refresh.css?v=20261205-1">
+  <link rel="stylesheet" href="../../site.css?v=20261206-2">
+  <link rel="stylesheet" href="../../case-study.css?v=20261206-2">
+  <link rel="stylesheet" href="../../refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="../../lab.css?v=20261206-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -86,12 +84,12 @@
         <div data-reveal class="case-hero-copy reveal">
           <a class="case-back" href="/#work">← Back to projects</a>
           <span class="section-kicker"><span class="kicker-dot"></span> PROJECT 001 / FLUTTER MOBILE APPLICATION</span>
-          <h1 id="case-title" data-vt-title>Beautify <span>Finding a salon and booking a time, in one app.</span></h1>
+          <h1 id="case-title" data-vt-title="beautify">Beautify <span>Finding a salon and booking a time, in one app.</span></h1>
           <p>An Android app I built and published on my own. Customers use it to find salons nearby, compare services and book appointments. Salons use it to manage their services and bookings.</p>
           <div class="case-tags"><span>Flutter</span><span>Dart</span><span>Firebase</span><span>Google Maps</span><span>GetX</span></div>
-          <div class="case-actions"><a class="button button-lime magnetic" href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">View on Google Play <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
+          <div class="case-actions"><a class="button button-lime" data-magnetic href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank" rel="noopener noreferrer">View on Google Play <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
         </div>
-        <figure data-reveal class="case-phone-frame reveal">
+        <figure data-reveal class="case-phone-frame reveal" data-vt-media="beautify" data-lab-tilt>
           <img src="../../assets/projects/beautify/discover.webp" width="414" height="896" fetchpriority="high" decoding="async" alt="Beautify Discover screen showing salon offers, beauty service categories, and nearby services.">
           <figcaption>DISCOVER SCREEN</figcaption>
         </figure>
@@ -182,18 +180,19 @@
         <div class="case-prose"><p>My public projects and commits are on GitHub.</p><!-- TODO(umar): link the beautify repository or a short code sample (for example the booking or basket logic) here, e.g. <a href="https://github.com/umar200411/REPO">…</a>. If the repo is private, say "Code sample available on request". --><a class="button button-dark" href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">My GitHub <span class="button-arrow" aria-hidden="true">↗</span></a></div>
       </div>
     </section>
-    <section class="case-closing"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> HAVE A PRODUCT IDEA?</span><h2>Let's build<br><em>yours.</em></h2><a class="button button-lime magnetic" href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+    <section class="case-closing"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> HAVE A PRODUCT IDEA?</span><h2>Let's build<br><em>yours.</em></h2><a class="button button-lime" data-magnetic href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
     <nav class="next-project container" aria-label="Next project">
-      <a class="next-project-link" href="/projects/magnet-masala/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title>Magnet Masala</strong><small>An online store for a Pakistani spice brand</small></a>
+      <a class="next-project-link" href="/projects/magnet-masala/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title="magnet-masala">Magnet Masala</strong><small>An online store for a Pakistani spice brand</small></a>
     </nav>
   </main>
   <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="umar, portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
-  <script src="../../script.js?v=20261205-1" defer></script>
-  <script src="../../effects.js?v=20261205-1" defer></script>
+  <script src="../../script.js?v=20261206-2" defer></script>
+  <script src="../../effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="../../animations.js?v=20261205-1" defer></script>
+  <script src="../../animations.js?v=20261206-2" defer></script>
+  <script src="../../lab.js?v=20261206-2" defer></script>
 </body>
 </html>

@@ -28,7 +28,19 @@
   // main thread. Timed steps wait for that frame first so the crane never runs ahead of the box.
   const painted = () => new Promise(resolve => {
     if (reduced.matches || skipping) { resolve(); return; }
-    requestAnimationFrame(() => requestAnimationFrame(resolve));
+    const entry = { resolve, id: 0 }; // no timer to clear; skip() just resolves it
+    timers.add(entry);
+    requestAnimationFrame(() => requestAnimationFrame(() => { timers.delete(entry); resolve(); }));
+  });
+  // Resolves when `el` finishes transitioning `prop` (or after `ms` as a backstop, or at once
+  // when skipping), so on a slow device the crane never runs ahead of what is on screen.
+  const settled = (el, prop, ms) => new Promise(resolve => {
+    if (reduced.matches || skipping) { resolve(); return; }
+    let done = false;
+    const onEnd = event => { if (event.target === el && event.propertyName === prop) finish(); };
+    const finish = () => { if (done) return; done = true; el.removeEventListener('transitionend', onEnd); resolve(); };
+    el.addEventListener('transitionend', onEnd);
+    wait(ms).then(finish);
   });
   const skip = () => {
     if (!machine.running || skipping) return;
@@ -37,10 +49,16 @@
     timers.forEach(entry => { window.clearTimeout(entry.id); entry.resolve(); });
     timers.clear();
   };
+  const readout = hero.querySelector('[data-depot-readout]');
+  const readoutWords = { MOVING:'CRANE MOVING', LOWERING:'LOWERING', GRABBING:'GRIPPING', LIFTING:'LIFTING', OPENING:'OPENING', OPEN:'LOADED', RETURNING:'RETURNING' };
   const setState = state => {
     machine.state = state;
     hero.dataset.depotState = state;
     hero.classList.toggle('depot-busy', !['IDLE','OPEN'].includes(state));
+    // HUD status line, e.g. "CONTAINER 02 · LOADED" (decorative; the dock itself is announced).
+    const current = machine.target || machine.active;
+    const number = current?.querySelector('.depot-tag')?.textContent.trim();
+    if (readout) readout.textContent = state === 'IDLE' || !number ? 'DEPOT · STANDBY' : `CONTAINER ${number} · ${readoutWords[state] || state}`;
   };
   const setCraneX = value => {
     const x = typeof value === 'number' ? `${value}%` : value;
@@ -205,31 +223,29 @@
     machine.target = container;
     setState('MOVING');
     const source = pilePointFor(container);
+    const fromLeft = carriage.style.left;
     setCraneX(source.x);
     hero.style.setProperty('--rod-length','24px');
-    // Each step ends at a fixed time from the first painted frame, so a slow frame never
-    // stretches the whole sequence past its ~1s budget.
+    // Each move waits for its own transition to end (backstopped by its duration), so slow
+    // frames delay the sequence instead of letting the claw grab thin air.
     await painted();
-    const start = performance.now();
-    const until = offset => wait(Math.max(0, start + offset - performance.now()));
-    let at = durations.travel;
-    await until(at);
+    if (fromLeft !== carriage.style.left) await settled(carriage, 'left', durations.travel + 200);
     setState('LOWERING');
     setRodTo(source.y);
-    await until(at += durations.lower);
+    await settled(rod, 'height', durations.lower + 200);
     setState('GRABBING');
     setGripSpan(container);
     container.classList.add('is-gripped');
-    await until(at += durations.grab);
+    await wait(durations.grab);
     setState('LIFTING');
     container.classList.add('is-selected');
     const destination = displayPoint();
     setCraneX(railPercentForStageX(destination.x));
     setRodTo(destination.y);
-    await until(at += durations.lift);
+    await settled(container, 'top', durations.lift + 200);
     setState('OPENING');
     container.classList.add('is-open');
-    await until(at += durations.doors);
+    await wait(durations.doors);
     renderContent(container);
     exposeDock(true);
     machine.active = container;
@@ -308,6 +324,8 @@
   setCraneX('86%');
   hero.style.setProperty('--rod-length','24px');
   setState('IDLE');
+  // Planned length of a pick-up, for tests and tuning (kept under 1.2s).
+  hero.dataset.pickupMs = String(durations.travel + durations.lower + durations.grab + durations.lift + durations.doors);
   containers.forEach(container => container.querySelector('.depot-trigger').addEventListener('click',event => {
     // A second click while the crane is busy finishes the current move instantly.
     if (machine.running) skip();

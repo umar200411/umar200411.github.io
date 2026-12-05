@@ -11,7 +11,7 @@
     /* Runs before first paint: applies the saved or system theme, enables reveal styling, and picks an effects tier. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -20,11 +20,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -47,9 +44,10 @@
   <link rel="icon" href="../../favicon.ico" sizes="any">
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
-  <link rel="stylesheet" href="../../site.css?v=20261205-1">
-  <link rel="stylesheet" href="../../case-study.css?v=20261205-1">
-  <link rel="stylesheet" href="../../refresh.css?v=20261205-1">
+  <link rel="stylesheet" href="../../site.css?v=20261206-2">
+  <link rel="stylesheet" href="../../case-study.css?v=20261206-2">
+  <link rel="stylesheet" href="../../refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="../../lab.css?v=20261206-2">
   <title>Pulse Case Study | Umar Saeed Qureshi</title>
 </head>
 <body class="case-study-page pulse-case-page">
@@ -75,7 +73,7 @@
         <div class="pulse-hero-copy">
           <a class="pulse-back-link" data-pulse-back href="/#work">← Back to projects</a>
           <span class="pulse-eyebrow">01 / FLUTTER · MOBILE · PRODUCTIVITY</span>
-          <h1 id="pulse-title" data-vt-title>Pulse <span>Productivity that feels alive.</span></h1>
+          <h1 id="pulse-title" data-vt-title="pulse">Pulse <span>Productivity that feels alive.</span></h1>
           <p class="pulse-hero-summary">Pulse brings planning, studying, classes, money, wellness and prayer times into one app for students.</p>
           <p class="pulse-tagline">Your day. Your routines. Your progress.</p>
           <div class="pulse-hero-meta"><span>DEVELOPMENT · PRODUCT DESIGN · UI/UX</span><span>FOR STUDENTS</span><span>IN DEVELOPMENT</span></div>
@@ -83,7 +81,7 @@
         </div>
         <div class="pulse-hero-visual" data-pulse-media-slot="dashboard">
           <div class="pulse-placeholder-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-          <figure class="concept-phone"><img src="../../assets/illustrations/pulse-today.svg" width="300" height="620" fetchpriority="high" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes, a study session and prayer times."></figure>
+          <figure class="concept-phone" data-vt-media="pulse" data-lab-tilt><img src="../../assets/illustrations/pulse-today.svg" width="300" height="620" fetchpriority="high" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes, a study session and prayer times."></figure>
           <span class="pulse-visual-caption">CONCEPT ILLUSTRATION / NOT A SCREENSHOT</span>
         </div>
       </div>
@@ -189,18 +187,19 @@
       <div class="container pulse-cta-inner"><span class="pulse-section-kicker">12 / NEXT</span><h2 id="pulse-cta-title">Want to know more?</h2><p>Questions about Pulse, or want to build something similar? Get in touch.</p><div class="pulse-hero-actions"><a class="pulse-button pulse-button--primary" data-pulse-back href="/#work">← Back to Projects</a><a class="pulse-button pulse-button--secondary" href="mailto:umar@umarsaeedqureshi.com?subject=Pulse%20product%20inquiry">Talk with Umar ↗</a></div></div>
     </section>
     <nav class="next-project container" aria-label="Next project">
-      <a class="next-project-link" href="/projects/beautify/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title>Beautify</strong><small>A salon booking app, live on Google Play</small></a>
+      <a class="next-project-link" href="/projects/beautify/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title="beautify">Beautify</strong><small>A salon booking app, live on Google Play</small></a>
     </nav>
   </main>
   <footer class="pulse-footer"><div class="container"><a class="pulse-footer-brand" href="/">umar<span>✳</span></a><p>© 2026 UMAR SAEED QURESHI · PULSE / IN DEVELOPMENT</p><a href="/#work">All projects ↑</a></div></footer>
-  <script src="../../script.js?v=20261205-1" defer></script>
-  <script src="../../effects.js?v=20261205-1" defer></script>
+  <script src="../../script.js?v=20261206-2" defer></script>
+  <script src="../../effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="../../animations.js?v=20261205-1" defer></script>
-  <script src="../../pulse-media.js?v=20261205-1" defer></script>
-  <script src="../../pulse-case-study.js?v=20261205-1" defer></script>
+  <script src="../../animations.js?v=20261206-2" defer></script>
+  <script src="../../lab.js?v=20261206-2" defer></script>
+  <script src="../../pulse-media.js?v=20261206-2" defer></script>
+  <script src="../../pulse-case-study.js?v=20261206-2" defer></script>
 </body>
 </html>

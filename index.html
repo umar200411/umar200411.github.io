@@ -12,7 +12,7 @@
        and picks an effects tier. If script.js never arrives, content is shown anyway. */
     (function (root, nav) {
       var connection = nav.connection || {};
-            root.classList.add('js');
+      root.classList.add('js');
       var theme = null;
       try { theme = localStorage.getItem('theme'); } catch (e) {}
       if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -21,11 +21,8 @@
       if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
 
       if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
-            // Hold the hero intro briefly so the motion layer can run its entrance (released after 1.5s at most).
-      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-        root.classList.add('motion-wait');
-        setTimeout(function () { root.classList.remove('motion-wait'); }, 1500);
-      }
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
       setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
     })(document.documentElement, navigator);
   </script>
@@ -58,9 +55,10 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter.woff2" crossorigin>
   <link rel="preload" as="image" type="image/avif" imagesrcset="assets/character-still-480.avif 480w, assets/character-still-800.avif 800w, assets/character-still-1200.avif 1200w, assets/character-still-1672.avif 1672w" imagesizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)" fetchpriority="high">
-  <link rel="stylesheet" href="site.css?v=20261205-1">
-  <link rel="stylesheet" href="depot.css?v=20261205-1">
-  <link rel="stylesheet" href="refresh.css?v=20261205-1">
+  <link rel="stylesheet" href="site.css?v=20261206-2">
+  <link rel="stylesheet" href="depot.css?v=20261206-2">
+  <link rel="stylesheet" href="refresh.css?v=20261206-2">
+  <link rel="stylesheet" href="lab.css?v=20261206-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -113,22 +111,31 @@
     ]
   }
   </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-L5WYYVWS3K"></script>
+  <!-- Google tag (gtag.js): queued now, the library itself loads once the page has finished loading -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-L5WYYVWS3K');
+    (function () {
+      var loaded = false;
+      function loadTag() {
+        if (loaded) return; loaded = true;
+        var s = document.createElement('script');
+        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-L5WYYVWS3K';
+        document.head.appendChild(s);
+      }
+      function schedule() { ('requestIdleCallback' in window) ? requestIdleCallback(loadTag, { timeout: 3000 }) : setTimeout(loadTag, 1500); }
+      if (document.readyState === 'complete') schedule(); else window.addEventListener('load', schedule, { once: true });
+    })();
   </script>
 </head>
 
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
     <div id="top" class="page-top" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
   <header class="site-header">
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Umar Saeed Qureshi, back to top">umar<span class="brand-spark"
           aria-hidden="true">✳</span></a>
@@ -141,7 +148,8 @@
   </header>
 
   <main id="main">
-    <section class="hero depot-page" aria-labelledby="hero-title">
+    <section class="hero depot-page" aria-labelledby="hero-title" data-lab-pause>
+      <div class="lab-aurora lab-aurora--hero" aria-hidden="true"></div>
       <div class="depot-blueprint" aria-hidden="true"></div>
       <div class="depot-atmosphere depot-atmosphere--one" aria-hidden="true"></div>
       <div class="depot-atmosphere depot-atmosphere--two" aria-hidden="true"></div>
@@ -168,8 +176,8 @@
           <h1 id="hero-title" data-split="words"><span class="w" style="--i:0">I</span> <span class="w" style="--i:1">build</span> <span class="w" style="--i:2">Flutter</span> <span class="w" style="--i:3">apps</span> <em class="hero-accent"><span class="w" style="--i:4">and</span> <span class="w" style="--i:5">websites.</span></em></h1>
           <p class="depot-intro-copy">I build Flutter apps and fast websites for small businesses. Beautify, my salon booking app, takes a customer from "who's nearby?" to a booked time slot, and it's live on Google Play.</p>
           <div class="hero-paths" role="group" aria-label="Pick a path">
-            <a class="hero-path hero-path--hire" href="#experience"><span class="hero-path-label">Hiring?</span><strong>Resume &amp; experience <span aria-hidden="true">→</span></strong></a>
-            <a class="hero-path hero-path--client" href="#contact" data-magnetic><span class="hero-path-label">Need an app?</span><strong>Start a project <span aria-hidden="true">→</span></strong></a>
+            <a class="hero-path hero-path--hire" href="#experience"><span class="hero-path-label">Hiring?</span><strong>Resume &amp; experience&nbsp;<span aria-hidden="true">→</span></strong></a>
+            <a class="hero-path hero-path--client" href="#contact" data-magnetic><span class="hero-path-label">Need an app?</span><strong>Start a project&nbsp;<span aria-hidden="true">→</span></strong></a>
           </div>
           <div class="depot-intro-actions">
             <a class="depot-intro-link depot-intro-link--secondary" href="#work">See my work</a>
@@ -182,12 +190,14 @@
 
         <section class="depot-workspace" aria-label="Interactive portfolio depot">
           <div class="depot-label">UMAR'S DEPOT <span>·</span> <strong>7 CONTAINERS</strong></div>
+          <div class="lab-hud" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="lab-readout" aria-hidden="true"><span class="lab-readout-dot"></span><span data-depot-readout>DEPOT · STANDBY</span></p>
           <div class="depot-character" aria-hidden="true">
             <div class="cursor-scrub-video" data-cursor-scrub data-video-file="" data-poster="assets/character-still-1200.webp" data-axis="horizontal" data-tracking-area="window" data-smoothing="0.22" data-object-fit="contain" data-show-poster="true" data-static-on-touch="true"><picture><source type="image/avif" srcset="assets/character-still-480.avif 480w, assets/character-still-800.avif 800w, assets/character-still-1200.avif 1200w, assets/character-still-1672.avif 1672w" sizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)"><img class="cursor-scrub-poster" src="assets/character-still-1200.webp" srcset="assets/character-still-480.webp 480w, assets/character-still-800.webp 800w, assets/character-still-1200.webp 1200w, assets/character-still-1672.webp 1672w" sizes="(max-width: 900px) min(100vw, 500px), min(44vw, 860px)" width="1672" height="941" alt="" fetchpriority="high" decoding="async"></picture></div>
           </div>
           <div class="depot-chips" aria-hidden="true"><span class="depot-chip depot-chip--flutter">Flutter</span><span class="depot-chip depot-chip--firebase">Firebase</span><span class="depot-chip depot-chip--dart">Dart</span></div>
           <div class="depot-stage" id="depot-stage" data-depot-stage>
-            <div class="depot-floor" aria-hidden="true"></div>
+            <div class="depot-floor" aria-hidden="true"><span class="lab-scan"></span></div>
             <div class="depot-rail" aria-hidden="true"><span class="depot-rail-top"></span><span class="depot-rail-track"></span><span class="depot-carriage"><i></i><i></i></span><span class="depot-rod"></span><span class="depot-grip-head"><i class="depot-finger depot-finger-left"></i><i class="depot-finger depot-finger-right"></i></span></div>
             <div class="depot-container-pile" role="group" aria-label="Interactive portfolio containers">
               <div class="depot-container depot-container--intro" data-depot-container="intro" aria-label="Open container 01, portfolio introduction" role="group" style="--container-color:#e5322d;--container-depth:48px">
@@ -232,7 +242,8 @@
       </div>
     </div>
 
-    <section class="section work-section" id="work" aria-labelledby="work-title">
+    <section class="section work-section" id="work" aria-labelledby="work-title" data-lab-pause>
+      <div class="lab-aurora lab-aurora--break" aria-hidden="true"></div>
       <div class="container">
         <div data-reveal class="section-heading reveal">
           <div><span class="section-kicker"><span class="kicker-dot"></span> 01 / WORK</span>
@@ -251,14 +262,14 @@
             <div class="project-top"><span class="project-num">FEATURED / PROJECT 001</span><span class="project-year">LIVE / PLAY
                 ↗</span></div>
             <div class="project-main"><span class="project-eyebrow">BEAUTY & WELLNESS / MOBILE APP</span>
-              <h3>Beautify<span>✳</span></h3>
+              <h3 data-vt-title="beautify">Beautify<span>✳</span></h3>
               <p>Booking a salon shouldn't take three phone calls. In Beautify, customers find salons near them, compare services and prices and book a time. Salons get their own side of the app to list services and manage bookings. I built it on my own and published it on Google Play.</p>
               <div class="project-tags">
                 <span>Flutter</span><span>Dart</span><span>Firebase</span><span>Google Maps</span><span>Bookings</span>
               </div>
               <div class="project-impact"><div><strong>LIVE</strong><span>On Google Play</span></div><div><strong>2 SIDES</strong><span>Customers + salons</span></div><div><strong>FIREBASE</strong><span>Auth, data, push</span></div></div>
             </div>
-            <div class="project-bottom"><div class="project-actions"><a class="button button-dark magnetic"
+            <div class="project-bottom"><div class="project-actions"><a class="button button-dark" data-magnetic
                   href="https://play.google.com/store/apps/details?id=com.umar.beautify" target="_blank"
                   rel="noopener noreferrer">View on Google Play <span class="button-arrow"
                     aria-hidden="true">↗</span></a><a class="case-study-link" href="/projects/beautify/">Explore Case Study
@@ -270,7 +281,7 @@
               class="project-orbit project-orbit-b" aria-hidden="true"></span><span class="project-art-label"
               aria-hidden="true">BEAUTIFY / GOOGLE PLAY</span>
             <div class="phone-fan" aria-hidden="true"><span class="phone-fan-item"><img src="assets/projects/beautify/get-started-280.webp" width="280" height="606" alt="" loading="lazy" decoding="async"></span><span class="phone-fan-item"><img src="assets/projects/beautify/service-setup-280.webp" width="280" height="606" alt="" loading="lazy" decoding="async"></span></div>
-            <div class="project-phone" id="beautify-phone">
+            <div class="project-phone" id="beautify-phone" data-vt-media="beautify" data-lab-tilt>
               <div class="phone-buttons" aria-hidden="true"><span></span><span></span></div>
               <!-- TODO(umar): the Google Play screenshots are only 414×896 and the Discover one is cropped on its left edge at the source. Export fresh, uncropped screenshots from the app at 2× (828×1792 or larger) into assets/projects/beautify/ with the same names. -->
               <div class="phone-screen" id="beautify-screen" aria-live="polite" aria-atomic="true">
@@ -296,7 +307,7 @@
                 data-label="Salon service setup">Service setup</button>
               <span class="sr-only gallery-status" aria-live="polite">Showing Discover home screenshot.</span>
             </div>
-            <div class="project-art-chip" aria-hidden="true"><span>✦</span><span>LIVE ON<br><strong>GOOGLE PLAY</strong></span></div><span class="project-art-caption" aria-hidden="true">FIG 01 / MY APP, REAL SCREENS FROM GOOGLE PLAY</span>
+            <span class="lab-chip lab-chip--a" aria-hidden="true">Flutter</span><span class="lab-chip lab-chip--b" aria-hidden="true">Firebase</span><div class="project-art-chip" aria-hidden="true"><span>✦</span><span>LIVE ON<br><strong>GOOGLE PLAY</strong></span></div><span class="project-art-caption" aria-hidden="true">FIG 01 / MY APP, REAL SCREENS FROM GOOGLE PLAY</span>
           </div>
         </article>
 
@@ -305,7 +316,7 @@
             aria-label="Screenshots of the Magnet Masala website">
             <div class="project-orbit project-orbit-a" aria-hidden="true"></div>
             <div class="project-orbit project-orbit-b" aria-hidden="true"></div>
-            <div class="browser-preview" id="magnet-preview">
+            <div class="browser-preview" id="magnet-preview" data-vt-media="magnet-masala" data-lab-tilt>
               <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><b>magnetmasala.com</b></div>
               <img id="magnet-screenshot" src="assets/projects/magnet-masala/home-desktop.webp" width="1440" height="900"
                 alt="Magnet Masala live homepage with spice products and its responsive storefront design."
@@ -335,20 +346,20 @@
                 data-label="Basket drawer">Basket</button>
               <span class="sr-only gallery-status" aria-live="polite">Showing Desktop homepage screenshot.</span>
             </div>
-            <span class="project-art-caption" aria-hidden="true">FIG 02 / LIVE STOREFRONT, CAPTURED FROM MAGNETMASALA.COM</span>
+            <span class="lab-chip lab-chip--a" aria-hidden="true">Responsive</span><span class="lab-chip lab-chip--b" aria-hidden="true">WhatsApp orders</span><span class="project-art-caption" aria-hidden="true">FIG 02 / LIVE STOREFRONT, CAPTURED FROM MAGNETMASALA.COM</span>
           </div>
           <div class="project-copy project-copy--magnet">
             <div class="project-top"><span class="project-num">PROJECT 002</span><span class="project-year">LIVE / WEB
                 ↗</span></div>
             <div class="project-main"><span class="project-eyebrow">E-COMMERCE / WEB DEVELOPMENT</span>
-              <h3>Magnet<br>Masala<span>✳</span></h3>
+              <h3 data-vt-title="magnet-masala">Magnet<br>Masala<span>✳</span></h3>
               <p>An online store for a Pakistani spice brand that doesn't take card payments. Shoppers browse, pick a pack size and fill a basket, and the site writes the order as a WhatsApp message, ready to send. It works on phones and desktops.</p>
               <div class="project-tags">
                 <span>Responsive Web</span><span>E-commerce</span><span>Product Catalog</span><span>WhatsApp Ordering</span>
               </div>
               <div class="project-impact"><div><strong>LIVE</strong><span>Online store</span></div><div><strong>BASKET</strong><span>Review before ordering</span></div><div><strong>ORDERS</strong><span>Sent via WhatsApp</span></div></div>
             </div>
-            <div class="project-bottom"><div class="project-actions"><a class="button button-dark magnetic"
+            <div class="project-bottom"><div class="project-actions"><a class="button button-dark" data-magnetic
                   href="https://magnetmasala.com/" target="_blank" rel="noopener noreferrer">Visit Live Website
                   <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-study-link"
                   href="/projects/magnet-masala/">Explore Case Study <span aria-hidden="true">↗</span></a></div>
@@ -359,14 +370,14 @@
           <div class="project-copy pulse-project-copy">
             <div class="project-top"><span class="project-num">PROJECT 003</span><span class="pulse-status">IN DEVELOPMENT</span></div>
             <div class="project-main"><span class="project-eyebrow">FLUTTER / STUDENT PRODUCTIVITY</span>
-              <h3>Pulse<span>✳</span></h3>
+              <h3 data-vt-title="pulse">Pulse<span>✳</span></h3>
               <p>One app for a student's day: classes, tasks, study sessions and routines, instead of five separate apps. I'm designing and building it now.</p>
               <div class="project-tags"><span>Flutter</span><span>Dart</span><span>Product design</span></div>
             </div>
             <div class="project-bottom"><div class="project-actions"><a class="case-study-link" href="/projects/pulse/">Read the concept <span aria-hidden="true">↗</span></a></div><span>NOT RELEASED YET</span></div>
           </div>
           <figure class="project-art pulse-project-art pulse-project-art--compact">
-            <img src="assets/illustrations/pulse-today.svg" width="300" height="620" loading="lazy" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes and a study session. Not a screenshot.">
+            <img data-vt-media="pulse" data-lab-tilt src="assets/illustrations/pulse-today.svg" width="300" height="620" loading="lazy" decoding="async" alt="Concept illustration of the Pulse dashboard: an evening sky above a list of classes and a study session. Not a screenshot.">
             <figcaption class="project-art-caption">CONCEPT ART / NOT A SCREENSHOT</figcaption>
           </figure>
         </article>
@@ -374,7 +385,8 @@
       </div>
     </section>
 
-    <section class="state-lab-section" id="state-lab" aria-labelledby="state-lab-title">
+    <section class="state-lab-section" id="state-lab" aria-labelledby="state-lab-title" data-lab-pause>
+      <div class="lab-aurora lab-aurora--break" aria-hidden="true"></div>
       <div class="container">
         <div data-reveal class="section-heading state-lab-heading reveal">
           <div><span class="section-kicker"><span class="kicker-dot"></span> 02 / STATE LAB</span>
@@ -705,7 +717,7 @@
       </div>
     </section>
 
-    <section class="contact-section" id="contact" aria-labelledby="contact-title"><span
+    <section class="contact-section" id="contact" aria-labelledby="contact-title" data-lab-pause><div class="lab-aurora lab-aurora--break" aria-hidden="true"></div><span
         class="contact-deco contact-deco-one" aria-hidden="true">✳</span><span class="contact-deco contact-deco-two"
         aria-hidden="true">✦</span>
       <div class="container contact-content">
@@ -758,19 +770,20 @@
       <nav class="footer-col" aria-label="Footer sitemap"><strong>Explore</strong><a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a></nav>
       <div class="footer-col"><strong>Case studies</strong><a href="/projects/beautify/">Beautify</a><a href="/projects/magnet-masala/">Magnet Masala</a><a href="/projects/pulse/">Pulse</a></div>
       <div class="footer-col"><strong>Elsewhere</strong><a href="mailto:umar@umarsaeedqureshi.com">Email</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a></div>
-      <div class="footer-base"><p>© <span id="year">2026</span> UMAR SAEED QURESHI</p><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div>
+      <div class="footer-base"><p>© <span id="year">2026</span> UMAR SAEED QURESHI</p><button class="lab-palette-hint" type="button" data-palette-open hidden>Jump anywhere <kbd>Ctrl K</kbd></button><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div>
     </div>
   </footer>
-  <script src="script.js?v=20261205-1" defer></script>
-  <script src="depot-content.js?v=20261205-1" defer></script>
-  <script src="depot.js?v=20261205-1" defer></script>
-  <script src="cursor-scrub-video.js?v=20261205-1" defer></script>
-  <script src="effects.js?v=20261205-1" defer></script>
+  <script src="script.js?v=20261206-2" defer></script>
+  <script src="depot-content.js?v=20261206-2" defer></script>
+  <script src="depot.js?v=20261206-2" defer></script>
+  <script src="cursor-scrub-video.js?v=20261206-2" defer></script>
+  <script src="effects.js?v=20261206-2" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js" integrity="sha384-lg3+EgIwmxYq9YD4ix279pdUEasqmOS17fF+2mI/NEg6JHkawYaWYpJ6nKZenPOy" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="animations.js?v=20261205-1" defer></script>
+  <script src="animations.js?v=20261206-2" defer></script>
+  <script src="lab.js?v=20261206-2" defer></script>
 </body>
 
 </html>
