@@ -344,6 +344,7 @@ body > .scroll-progress { position: fixed; z-index: 101; top: calc(var(--header-
 .project-card--pulse { --accent: var(--cyan); }
 .project-card--beautify { --accent: var(--pink); }
 .project-card--magnet { --accent: var(--orange); }
+.project-card--site { --accent: var(--violet); }
 
 .project-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 28px; order: 1; padding: clamp(24px, 4vw, 48px); }
 .project-art, .project-media { order: 2; }
@@ -462,7 +463,7 @@ body > .scroll-progress { position: fixed; z-index: 101; top: calc(var(--header-
 .phone-buttons span:last-child { top: 32%; }
 
 /* Galleries (shared) */
-.demo-switcher, .magnet-gallery {
+.demo-switcher, .magnet-gallery, .site-gallery {
   position: relative;
   z-index: 3;
   display: flex;
@@ -1003,7 +1004,7 @@ html { scrollbar-color: rgba(148,163,255,.3) var(--bg); }
 .fx-paused, .fx-paused *, .fx-paused::before, .fx-paused::after, .fx-paused *::before, .fx-paused *::after { animation-play-state: paused !important; }
 
 /* Low-power devices: keep the design, drop the expensive compositing */
-.fx-lite .site-header, .fx-lite .project-brief, .fx-lite .demo-switcher, .fx-lite .magnet-gallery,
+.fx-lite .site-header, .fx-lite .project-brief, .fx-lite .demo-switcher, .fx-lite .magnet-gallery, .fx-lite .site-gallery,
 .fx-lite .project-art-chip, .fx-lite .pulse-visual-placeholder, .fx-lite .fx-top { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .fx-lite .site-header { background: var(--header-bg-solid); }
 .fx-lite .project-orbit-b, .fx-lite .flutter-orbit-two, .fx-lite .contact-section h2 em, .fx-lite .net-link, .fx-lite .net-node, .fx-lite .api-json i { animation: none; }
@@ -1084,7 +1085,7 @@ html { scrollbar-color: rgba(148,163,255,.3) var(--bg); }
 :root[data-theme="light"] .project-phone { box-shadow: 0 40px 80px -30px rgba(15,23,42,.45), 0 0 60px -14px color-mix(in srgb, var(--accent) 35%, transparent); }
 :root[data-theme="light"] .browser-preview { box-shadow: 0 40px 80px -36px rgba(15,23,42,.45), 0 0 70px -26px color-mix(in srgb, var(--accent) 40%, transparent); }
 :root[data-theme="light"] .mobile-web-preview { box-shadow: 0 24px 48px -16px rgba(15,23,42,.4); }
-:root[data-theme="light"] .project-art-chip, :root[data-theme="light"] .demo-switcher, :root[data-theme="light"] .magnet-gallery { box-shadow: 0 12px 28px -18px rgba(15,23,42,.4); }
+:root[data-theme="light"] .project-art-chip, :root[data-theme="light"] .demo-switcher, :root[data-theme="light"] .magnet-gallery, :root[data-theme="light"] .site-gallery { box-shadow: 0 12px 28px -18px rgba(15,23,42,.4); }
 :root[data-theme="light"] .pulse-visual-placeholder { border-color: rgba(14,116,144,.35); box-shadow: inset 0 0 60px rgba(14,116,144,.05); }
 :root[data-theme="light"] .pulse-ecg-base { stroke: rgba(14,116,144,.2); }
 :root[data-theme="light"] .pulse-ecg-glow { stroke: rgba(14,116,144,.15); }

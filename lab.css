@@ -40,7 +40,7 @@
 :root[data-theme="light"] .lab-aurora::after { background: radial-gradient(30% 26% at 58% 64%, rgba(101, 163, 13, .08), transparent 70%), radial-gradient(28% 34% at 88% 58%, rgba(14, 165, 233, .12), transparent 70%); }
 .state-lab-section, .work-section { isolation: isolate; }
 
-body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-events: none; opacity: var(--lab-grain-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
+body::after { content: ""; display: none; position: fixed; z-index: 90; inset: 0; pointer-events: none; opacity: var(--lab-grain-opacity); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; }
 
 /* The page grid fades out towards the edges and the hero blueprint recedes into the distance. */
 .portfolio-details::before { -webkit-mask-image: radial-gradient(130% 70% at 50% 0%, #000 20%, rgba(0, 0, 0, .35) 60%, transparent 92%); mask-image: radial-gradient(130% 70% at 50% 0%, #000 20%, rgba(0, 0, 0, .35) 60%, transparent 92%); }
@@ -147,12 +147,14 @@ body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-event
   .depot-intro > h1, .depot-intro > .depot-intro-copy { animation: none; }
   .depot-intro h1 .w { animation: lab-word .9s var(--depot-ease, ease) calc(.05s + var(--i, 0) * .06s) both; }
 }
-@keyframes lab-word { from { transform: translateY(.28em); filter: blur(8px); } }
+/* Transform only: animating a blur on large headline text repaints it every frame and was the
+   single biggest start-up cost on phones. */
+@keyframes lab-word { from { transform: translateY(.28em); } }
 
 /* ---------- Section reveals: staggered fade-up, slightly blurred to sharp ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .js .reveal { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(6px); transition: opacity .75s var(--ease), transform .85s var(--ease), filter .75s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
-  .js .reveal.in-view { opacity: 1; transform: none; filter: none; }
+  .js .reveal { opacity: 0; transform: translate3d(0, 26px, 0); transition: opacity .7s var(--ease), transform .8s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
+  .js .reveal.in-view { opacity: 1; transform: none; }
   .js .reveal h2, .js h2.reveal { clip-path: none; transform: none; }
   .js .reveal.in-view h2 { clip-path: none; }
   .js .skill-card.reveal.in-view, .js .service-card.reveal.in-view { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
@@ -243,9 +245,11 @@ body::after { content: ""; position: fixed; z-index: 90; inset: 0; pointer-event
 [data-vt-title="beautify"] { view-transition-name: vt-beautify-title; }
 [data-vt-title="magnet-masala"] { view-transition-name: vt-magnet-title; }
 [data-vt-title="pulse"] { view-transition-name: vt-pulse-title; }
+[data-vt-title="portfolio-website"] { view-transition-name: vt-site-title; }
 [data-vt-media="beautify"] { view-transition-name: vt-beautify-media; }
 [data-vt-media="magnet-masala"] { view-transition-name: vt-magnet-media; }
 [data-vt-media="pulse"] { view-transition-name: vt-pulse-media; }
+[data-vt-media="portfolio-website"] { view-transition-name: vt-site-media; }
 [hidden] [data-vt-title], [hidden] [data-vt-media], [hidden][data-vt-title], [hidden][data-vt-media] { view-transition-name: none; }
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22, .8, .25, 1); }
 ::view-transition-old(root) { animation: lab-vt-out .22s ease-in both; }
@@ -281,3 +285,147 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
    later definition replaces the earlier keyframes). The workspace and bar simply appear. */
 @keyframes depot-rise { from { transform: translateY(18px); } }
 @keyframes depot-fade { from { opacity: 1; } }
+
+/* ---------- Phones and tablets: lay out off-screen sections only when they come near ---------- */
+/* The browser skips style, layout and paint for whole sections until they approach the viewport,
+   which removes most of the start-up work on a long page. (Desktop keeps full layout because the
+   scroll-linked GSAP lines measure section positions there.) */
+@supports (content-visibility: auto) {
+  @media (max-width: 900px), (hover: none), (pointer: coarse) {
+    .portfolio-details > section, .site-footer,
+    .case-main > .case-section, .case-main > .case-closing, .case-main > .next-project,
+    .pulse-case-main > .pulse-section, .pulse-case-main > .pulse-status-section, .pulse-case-main > .pulse-cta, .pulse-case-main > .next-project {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 1100px;
+    }
+  }
+}
+
+/* Phones and tablets: the headline is painted once, already in place (no word slide, no sweep).
+   On these devices the start-up animation of large gradient text cost more than it gave. */
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .depot-intro h1 .w, .depot-intro h1 .hero-accent .w { animation: none; }
+}
+
+/* ---------- 10. Scroll-driven motion ---------- */
+/* Tied to the scroll position by the browser itself (CSS scroll timelines), so it runs on the
+   compositor: no JavaScript, no scroll listeners, smooth on phones. Only transform-type
+   properties (translate/scale) and opacity move. Browsers without scroll timelines skip it. */
+@supports (animation-timeline: view()) {
+  /* These wrappers clip with overflow: hidden, which also makes each one a scroll container, and a
+     view() timeline follows its nearest scroll container. overflow: clip clips identically
+     without being one, so the timelines follow the page. */
+  :is(.project-card, .project-art, .project-media, .contact-section, .case-hero, .case-closing, .next-project-link, .pulse-hero, .pulse-hero-visual, .pulse-cta) { overflow: clip; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The progress line is driven by the scroll position directly. */
+    .scroll-progress span { animation: lab-progress linear both; animation-timeline: scroll(root block); }
+
+    /* Leaving the hero: the intro lifts away faster than the depot (a little depth). */
+    .depot-intro { animation: lab-hero-lift linear both; animation-timeline: scroll(root block); animation-range: 0 90vh; }
+    .depot-workspace { animation: lab-hero-sink linear both; animation-timeline: scroll(root block); animation-range: 0 100vh; }
+
+    /* Project mock-ups drift gently through their cards as they pass. */
+    :is(.project-phone, .browser-preview, .pulse-project-art--compact img, .case-browser-frame, .case-phone-frame img, .pulse-hero-visual .concept-phone) {
+      animation: lab-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    /* The Beautify phone also turns upright as it passes (script.js does this only as a fallback). */
+    .project-phone { animation-name: lab-phone-drift; }
+
+    /* Big closing headlines grow into place. */
+    :is(#contact-title, .next-project-link strong, .case-closing h2, .pulse-cta h2) {
+      transform-origin: left bottom;
+      animation: lab-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+@keyframes lab-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lab-hero-lift { to { translate: 0 -70px; opacity: .45; } }
+@keyframes lab-hero-sink { to { translate: 0 -26px; } }
+@keyframes lab-drift { from { translate: 0 34px; } to { translate: 0 -34px; } }
+/* With the -2deg base turn in .project-phone's transform: -5deg on the way in, +2deg on the way out. */
+@keyframes lab-phone-drift { from { translate: 0 34px; rotate: -3deg; } to { translate: 0 -34px; rotate: 4deg; } }
+@keyframes lab-settle { from { scale: .9; opacity: .35; } to { scale: 1; opacity: 1; } }
+
+/* ---------- Motion budget: keep scrolling smooth on every machine ---------- */
+/* Only a handful of things move on their own: the hero aurora, the floor scan line and the crane.
+   Everything else animates in response to the visitor (hover, scroll, click). Measured: these
+   always-on loops and full-screen layers were what made scrolling stutter on slower computers. */
+.site-header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--header-bg-solid); }
+.lab-aurora::after, .lab-aurora--break { display: none; }
+.depot-atmosphere { will-change: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .depot-atmosphere--one, .depot-atmosphere--two, .depot-workspace::after, .depot-character,
+  .depot-intro-link--primary::after, .lab-chip--a, .lab-chip--b, .project-art-chip { animation: none; }
+  .depot-chip, .depot-chip--firebase, .depot-chip--dart { animation: depot-chip-in .8s var(--depot-ease, ease) .7s backwards; }
+}
+
+/* ==========================================================================
+   UI polish (December 2026, round 2)
+   ========================================================================== */
+
+/* Phones and small tablets: one clean header with a menu button instead of the hero's own link
+   row (which could not fit six links and was cut off). script.js keeps the header shown here. */
+@media (max-width: 900px) {
+  .depot-nav { display: none; }
+  .site-header { transform: none; }
+  .depot-page { padding-top: calc(var(--header-h) + 18px); }
+}
+
+/* Hero: calmer left column. The two paths are compact buttons that never wrap awkwardly. */
+.depot-intro h1 { max-width: 12ch; }
+@media (min-width: 901px) {
+  .hero-paths { display: flex; flex-wrap: wrap; gap: 12px; max-width: none; margin-top: 30px; }
+  .hero-path { flex: 0 0 auto; min-height: 0; padding: 13px 22px 14px; border-radius: 16px; }
+  .hero-path strong { white-space: nowrap; font-size: 17px; }
+}
+.depot-intro .depot-intro-actions { gap: 10px 18px; margin-top: 22px; }
+.hero-proof { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 6px 0 0; padding: 0; list-style: none; }
+.hero-proof a { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--muted); font-size: 15px; text-decoration: none; transition: color .2s ease; }
+.hero-proof a strong { color: var(--text); font-weight: 600; }
+.hero-proof a:hover { color: var(--text); }
+.hero-proof a > span:last-child { transition: transform .2s var(--ease); }
+.hero-proof a:hover > span:last-child { transform: translate(2px, -2px); }
+.hero-proof-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 22%, transparent); }
+:root[data-theme="light"] .hero-proof-dot { background: #4d7c0f; box-shadow: 0 0 0 3px rgba(77, 124, 15, .16); }
+.depot-intro .depot-intro-icon { width: 44px; height: 44px; }
+.depot-intro-note { margin-top: 18px; }
+
+/* Project cards: the case study is the main action; on phones the app comes first, then the story. */
+.project-card .case-study-link { font-size: 15px; }
+@media (max-width: 1100px) {
+  .project-card--beautify .project-art, .project-card--pulse .project-art { order: -1; }
+  .project-main > p { font-size: 16px; }
+}
+
+/* Case studies: a quick "at a glance" summary in the hero. */
+.case-glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; max-width: 560px; margin: 22px 0 26px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--line); }
+.case-glance > div { padding: 13px 16px; background: var(--bg-raised); }
+.case-glance dt { margin-bottom: 4px; color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.case-glance dd { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.case-glance-live { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 22%, transparent); }
+:root[data-theme="light"] .case-glance-live { background: #4d7c0f; }
+@media (max-width: 340px) { .case-glance { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .case-glance dd { font-size: 14px; } .case-glance > div { padding: 11px 13px; } }
+@media (max-width: 900px) {
+  .depot-intro .depot-intro-actions { margin-top: 18px; }
+  /* The live-work links take their own row, so the GitHub and LinkedIn buttons sit together below them. */
+  .hero-proof { flex: 1 1 100%; flex-direction: column; gap: 2px; }
+}
+
+/* ---------- Phones and tablets: nothing repaints on its own while the page scrolls ---------- */
+/* Animated SVG drawings and moving gradient text are redrawn by the main thread on every frame
+   (unlike transforms and opacity, which the GPU moves), so on a phone they compete with the
+   scroll itself. Here they hold still; desktops keep them. */
+@media (hover: none), (pointer: coarse) {
+  .experience-item.in-view :is(.ea-plant, .ea-pin, .ea-link), .skill-network :is(.net-link, .net-node), .contact-section h2 em { animation: none; }
+  /* Content is simply there: no fade-up per block. On a phone a fade mostly reads as content
+     arriving late during a flick, and each one moved the block to its own layer and back, which
+     repainted the page twice. Small extras (the process line, icon pops) still play in view. */
+  .js .reveal, .js .reveal.in-view { opacity: 1; transform: none; transition: none; }
+  /* The 3D transform exists for the desktop hover tilt; on touch it only cost a GPU layer per card. */
+  .js .skill-card.reveal.in-view, .js .service-card.reveal.in-view { transform: none; }
+}

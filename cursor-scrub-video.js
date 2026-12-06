@@ -35,9 +35,12 @@
       this.poster.className = 'cursor-scrub-poster';
       this.poster.alt = '';
       this.poster.setAttribute('aria-hidden', 'true');
-      this.poster.decoding = 'async';
-      this.poster.loading = 'eager';
-      this.poster.fetchPriority = 'high';
+      if (!this.adoptedPoster) {
+        // The poster from the markup keeps its own loading hints (it is the hero's largest paint).
+        this.poster.decoding = 'async';
+        this.poster.loading = 'eager';
+        this.poster.fetchPriority = 'high';
+      }
 
       this.video = document.createElement('video');
       this.video.className = 'cursor-scrub-video-frame';

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Motion layer: GSAP (ScrollTrigger, Flip) + Lenis.
+   Motion layer: GSAP (ScrollTrigger, Flip).
    Driven by data attributes in the HTML:
      (reveals are CSS + IntersectionObserver in script.js; the hero entrance is CSS only,
       so the hero text is painted straight away and LCP never waits for this file)
@@ -7,7 +7,6 @@
      data-type-lines    terminal lines type out once
      data-journey       vertical line draws on scroll; items fade in as it reaches them
      data-process-line  connecting line draws through the process steps
-     data-marquee       ticker that speeds up with scroll velocity and reverses on scroll up
    Progressive enhancement: if this file or the libraries fail to load, or the visitor
    prefers reduced motion, script.js keeps its CSS-based fallback and all content is visible.
    Only transform and opacity are animated (plus the SVG stroke draw in the State Lab).
@@ -17,7 +16,7 @@
 
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const { gsap, ScrollTrigger, Flip, Lenis } = window;
+  const { gsap, ScrollTrigger, Flip } = window;
   if (reduced || !gsap || !ScrollTrigger) return;
   gsap.registerPlugin(...[ScrollTrigger, Flip].filter(Boolean));
 
@@ -38,39 +37,18 @@
   const make = (tag, className) => { const el = document.createElement(tag); el.className = className; el.setAttribute('aria-hidden', 'true'); return el; };
   const clear = 'opacity,transform,transition';
 
-  /* ---------- 1. Lenis smooth scroll, synced with ScrollTrigger ---------- */
-  let lenis = null;
-  if (Lenis) {
-    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(time => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-    document.querySelectorAll('.depot-dock-content, .nav-links, .brief-fields textarea').forEach(el => el.setAttribute('data-lenis-prevent', ''));
-  }
-  const headerOffset = () => -((parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || 68) + 12);
+  /* ---------- 1. Scrolling stays native ---------- */
+  // (Smooth-scroll libraries delay every wheel and trackpad movement; native scrolling with CSS
+  // scroll-behavior and scroll-padding is instant and still smooth for anchor links.)
   motion.scrollTo = target => {
-    if (lenis) lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : headerOffset(), duration: 1.1 });
-    else if (typeof target === 'number') window.scrollTo(0, target);
-    else target.scrollIntoView();
+    if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'smooth' });
+    else target.scrollIntoView({ behavior: 'smooth' });
   };
-  // Same-page anchors scroll smoothly (links already handled elsewhere, e.g. depot containers, are skipped).
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.('a[href*="#"]');
-    if (!link || link.classList.contains('skip-link')) return;
-    const url = new URL(link.href, location.href);
-    if (url.pathname !== location.pathname || url.hash.length < 2) return;
-    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
-    if (!target) return;
-    event.preventDefault();
-    motion.scrollTo(target);
-    history.pushState(null, '', url.hash);
-    if (event.detail === 0) { if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
-  });
 
   /* ---------- 5. Depot containers: staggered drop-in ---------- */
   const pile = document.querySelector('.depot-container-pile');
-  if (pile) {
+  // The layer loads after the page, so only boxes still below the fold get the drop-in.
+  if (pile && pile.getBoundingClientRect().top > innerHeight) {
     // Only the visual box moves; the measured containers and click targets stay put.
     gsap.from(pile.querySelectorAll('.depot-box'), {
       y: -26, duration: 0.7, stagger: 0.06, clearProps: 'transform',
@@ -194,47 +172,7 @@
     };
   }
 
-  /* ---------- 10. Marquees: seamless, velocity-aware, reverse on scroll up ---------- */
-  const marquee = document.querySelector('[data-marquee]');
-  if (marquee) {
-    const rows = [...marquee.querySelectorAll('.marquee-track')].map(track => ({
-      track,
-      direction: track.classList.contains('marquee-track--reverse') ? 1 : -1,
-      seconds: parseFloat(track.style.animationDuration) || parseFloat(getComputedStyle(track).animationDuration) || 40,
-      x: 0, half: 1, speed: 0,
-      set: gsap.quickSetter(track, 'x', 'px')
-    }));
-    const measure = () => rows.forEach(row => {
-      row.seconds = parseFloat(row.track.style.animationDuration) || row.seconds;
-      row.half = row.track.scrollWidth / 2;
-      row.speed = row.half / row.seconds;
-      if (row.direction > 0 && row.x === 0) row.x = -row.half;
-    });
-    root.classList.add('motion-marquee');
-    measure();
-    ScrollTrigger.addEventListener('refresh', measure);
-    let boost = 1, scrollDirection = 1, hover = 1, onScreen = true;
-    ScrollTrigger.create({ trigger: marquee, start: 'top bottom', end: 'bottom top', onToggle: self => { onScreen = self.isActive; } });
-    ScrollTrigger.create({ onUpdate: self => {
-      scrollDirection = self.direction;
-      boost = Math.max(boost, 1 + Math.min(Math.abs(self.getVelocity()) / 1600, 1.6));
-    } });
-    if (finePointer) {
-      marquee.addEventListener('pointerenter', () => { hover = 0.15; });
-      marquee.addEventListener('pointerleave', () => { hover = 1; });
-    }
-    gsap.ticker.add((time, deltaMs) => {
-      if (!onScreen) return;
-      const dt = Math.min(deltaMs, 64) / 1000;
-      boost += (1 - boost) * Math.min(1, dt * 2.5);
-      rows.forEach(row => {
-        row.x += row.direction * scrollDirection * row.speed * boost * hover * dt;
-        if (row.x <= -row.half) row.x += row.half;
-        if (row.x > 0) row.x -= row.half;
-        row.set(row.x);
-      });
-    });
-  }
+  /* ---------- 10. Marquees stay on their CSS animation (compositor only, no per-frame JS) ---------- */
 
   /* ---------- 11. Magnetic primary CTAs (fine pointers only) ---------- */
   if (finePointer) {
@@ -252,9 +190,16 @@
 
   /* ---------- Keep trigger positions right as images and fonts arrive ---------- */
   let refreshTimer = 0;
-  const refreshSoon = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 200); };
+  // A refresh briefly restores the scroll position, which would cut short a smooth scroll in
+  // progress (e.g. after clicking a menu link), so it waits until scrolling has settled.
+  let lastScroll = 0;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const refreshSoon = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => (performance.now() - lastScroll < 400 ? refreshSoon() : ScrollTrigger.refresh()), 200);
+  };
   document.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', refreshSoon, { once: true }); });
   window.addEventListener('load', refreshSoon);
   document.fonts?.ready.then(refreshSoon);
-  motion.destroy = () => { ScrollTrigger.getAll().forEach(trigger => trigger.kill()); lenis?.destroy(); };
+  motion.destroy = () => { ScrollTrigger.getAll().forEach(trigger => trigger.kill()); };
 })();

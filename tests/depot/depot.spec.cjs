@@ -100,7 +100,7 @@ test('Beautify leads the Work container; Pulse links back to the container', asy
   await expect(page.locator('.depot-content-featured-project')).toContainText('LIVE ON GOOGLE PLAY');
   await expect(page.locator('.depot-content-featured-project a[href="/projects/beautify/"]')).toHaveText('View case study ↗');
   const projectNames=await page.locator('.depot-content-entry > strong').allTextContents();
-  expect(projectNames).toEqual(['Magnet Masala','Pulse · in development']);
+  expect(projectNames).toEqual(['Magnet Masala','This website','Pulse · in development']);
   await page.locator('.depot-content-entry a[href="/projects/pulse/?from=depot"]').click();
   await expect(page).toHaveURL(/\/projects\/pulse\/\?from=depot$/);
   await expect(page.locator('[data-pulse-back]').first()).toHaveAttribute('href','/?depot=work#top');
@@ -109,12 +109,12 @@ test('Beautify leads the Work container; Pulse links back to the container', asy
   await expect(getContainer(page,'work')).toHaveClass(/is-open/);
 });
 
-test('projects run Beautify, Magnet Masala, Pulse; Pulse is a compact concept card', async ({page}) => {
+test('projects run Beautify, Magnet Masala, This website, Pulse; Pulse is a compact concept card', async ({page}) => {
   await loaded(page);
   await page.locator('#work').scrollIntoViewIfNeeded();
   const pulse=page.locator('.project-card--pulse');
   const order=await page.locator('.projects-list > .project-card').evaluateAll(cards=>cards.map(card=>card.querySelector('h3').innerText.replace(/[✳\s]+/g,' ').trim()));
-  expect(order).toEqual(['Beautify','Magnet Masala','Pulse']);
+  expect(order).toEqual(['Beautify','Magnet Masala','This website','Pulse']);
   await expect(pulse).toHaveClass(/project-card--compact/);
   await expect(pulse).toContainText('IN DEVELOPMENT');
   await expect(pulse).toContainText('NOT A SCREENSHOT');
@@ -122,6 +122,10 @@ test('projects run Beautify, Magnet Masala, Pulse; Pulse is a compact concept ca
   await page.getByRole('button',{name:'Mobile apps'}).click();
   await expect(pulse).toBeVisible();
   await expect(page.locator('.project-card--magnet')).toBeHidden();
+  await expect(page.locator('.project-card--site')).toBeHidden();
+  await page.getByRole('button',{name:'Websites'}).click();
+  await expect(page.locator('.project-card--site')).toBeVisible();
+  await expect(pulse).toBeHidden();
   await page.getByRole('button',{name:'All work'}).click();
   await pulse.getByRole('link',{name:/Read the concept/}).click();
   await expect(page).toHaveURL(/\/projects\/pulse\/$/);
@@ -163,7 +167,7 @@ test('project cards keep the requested gap, column layout, and bounded titles re
         overflow:document.documentElement.scrollWidth-innerWidth,
         cards:cards.map(card=>{
           const box=rect(card),copy=rect(card.querySelector('.project-copy'));
-          const media=rect(card.querySelector('.project-art, .project-media--magnet'));
+          const media=rect(card.querySelector('.project-art, .project-media'));
           const title=card.querySelector('.project-main h3');
           const range=document.createRange(); range.selectNodeContents(title);
           const textRects=[...range.getClientRects()].map(r=>({left:r.left,right:r.right}));
@@ -174,7 +178,7 @@ test('project cards keep the requested gap, column layout, and bounded titles re
     expect(result.rowGap).toBe(gap);
     expect(result.filterWrap).toBe('wrap');
     expect(result.overflow).toBeLessThanOrEqual(0);
-    expect(result.cards).toHaveLength(3);
+    expect(result.cards).toHaveLength(4);
     for(const {box,copy,media,textRects} of result.cards) {
       for(const line of textRects) {
         expect(line.left).toBeGreaterThanOrEqual(copy.left-1);
@@ -187,7 +191,8 @@ test('project cards keep the requested gap, column layout, and bounded titles re
         expect(copy.width/box.width).toBeLessThan(.50);
       } else {
         expect(result.direction).toBe('column');
-        expect(media.top).toBeGreaterThanOrEqual(copy.bottom-1);
+        // Stacked: the app visual and the text never overlap (the visual leads on narrow screens).
+        expect(media.top>=copy.bottom-1||copy.top>=media.bottom-1).toBe(true);
       }
     }
   }
@@ -548,8 +553,16 @@ test('motion layer loads and leaves every section fully visible', async ({page})
   await loaded(page);
   await expect(page.locator('html')).toHaveClass(/gsap/);
   await expect(page.getByRole('heading',{name:'I build Flutter apps and websites.'})).toBeVisible();
-  await page.evaluate(async()=>{ for(let y=0;y<document.documentElement.scrollHeight;y+=400){ window.scrollTo(0,y); await new Promise(r=>setTimeout(r,60)); } });
-  await expect.poll(()=>page.evaluate(()=>[...document.querySelectorAll('[data-reveal]')].filter(el=>!el.hidden&&Number(getComputedStyle(el).opacity)<.99).length)).toBe(0);
+  // Every revealed block must end fully visible once it is on screen (some fade with scroll position
+  // itself, so each one is checked in view rather than all at once from wherever the scroll stops).
+  test.setTimeout(120000);
+  const count=await page.locator('[data-reveal]').count();
+  for(let i=0;i<count;i++) {
+    const el=page.locator('[data-reveal]').nth(i);
+    if(await el.evaluate(node=>Boolean(node.closest('[hidden]')))) continue;
+    await el.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+    await expect.poll(()=>el.evaluate(node=>Number(getComputedStyle(node).opacity)),{timeout:5000}).toBeGreaterThan(.99);
+  }
   await expect(page.locator('.release-window')).toContainText('ready to ship_');
   await expect(page.locator('.hero-path')).toHaveCount(2);
   await expect(page.locator('.depot-intro [data-count], .stat-number')).toHaveCount(0);
@@ -598,7 +611,7 @@ test('hero heading keeps the space in "and websites." at every width', async ({p
 });
 
 test('no visible text is smaller than 12px', async ({page}) => {
-  for(const url of ['/','/projects/beautify/','/projects/magnet-masala/','/projects/pulse/','/404.html']) for(const width of [390,1440]) {
+  for(const url of ['/','/projects/beautify/','/projects/magnet-masala/','/projects/portfolio-website/','/projects/pulse/','/404.html']) for(const width of [390,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(url);
     const small=await page.evaluate(()=>{
@@ -617,8 +630,16 @@ test('no visible text is smaller than 12px', async ({page}) => {
   }
 });
 
-test('hidden navigation never takes keyboard focus', async ({page}) => {
+test('phones get one visible header with a menu; on desktop the hidden header never takes focus', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
+  await loaded(page);
+  await expect(page.locator('.depot-nav')).toBeHidden();
+  expect(await page.locator('.site-header').evaluate(el=>el.inert)).toBe(false);
+  await page.locator('.nav-toggle').click();
+  await expect(page.locator('#primary-nav a[href="#experience"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({width:1280,height:800});
+  await page.reload();
   await loaded(page);
   expect(await page.locator('.site-header').evaluate(el=>el.inert)).toBe(true);
   await expect(page.locator('.depot-explore-toggle, .depot-more-links')).toHaveCount(0);
@@ -640,10 +661,32 @@ test('command palette (Ctrl+K) jumps to a section and closes', async ({page}) =>
   await expect(page.locator('#experience')).toBeFocused();
 });
 
+test('this website: card gallery switches to the phone shot, and the case study links on to Pulse', async ({page}) => {
+  await loaded(page);
+  const card=page.locator('.project-card--site');
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.locator('.project-num')).toHaveText('PROJECT 003');
+  await expect(page.locator('.project-card--pulse .project-num')).toHaveText('PROJECT 004');
+  await card.getByRole('button',{name:'Mobile'}).click();
+  await expect(card.locator('#site-preview img')).toHaveAttribute('src',/home-phone-640\.webp$/);
+  await expect(card.locator('.project-media')).toHaveClass(/is-mobile-preview/);
+  await expect(card.getByRole('button',{name:'Mobile'})).toHaveAttribute('aria-pressed','true');
+  await card.getByRole('button',{name:'Home'}).click();
+  await expect(card.locator('.project-media')).not.toHaveClass(/is-mobile-preview/);
+  await page.goto('/projects/portfolio-website/');
+  await expect(page.locator('h1')).toContainText('This website');
+  const images=await page.locator('main img').evaluateAll(imgs=>imgs.map(img=>img.getAttribute('src')));
+  expect(images.length).toBeGreaterThan(5);
+  for(const src of images) expect((await page.request.get(new URL(src,page.url()).href)).ok(),src).toBe(true);
+  await expect(page.locator('.next-project-link')).toHaveAttribute('href','/projects/pulse/');
+  await page.goto('/projects/magnet-masala/');
+  await expect(page.locator('.next-project-link')).toHaveAttribute('href','/projects/portfolio-website/');
+});
+
 test('one scroll-progress bar, unique view-transition names, GA requested once', async ({page}) => {
   let gaRequests=0;
   await page.route(/googletagmanager/,route=>{ gaRequests++; route.abort(); });
-  for(const url of ['/','/projects/beautify/','/projects/magnet-masala/','/projects/pulse/']) {
+  for(const url of ['/','/projects/beautify/','/projects/magnet-masala/','/projects/portfolio-website/','/projects/pulse/']) {
     await page.goto(url);
     expect(await page.locator('.scroll-progress, .motion-progress').count(),url).toBe(1);
     const names=await page.evaluate(()=>[...document.querySelectorAll('*')].map(el=>getComputedStyle(el).viewTransitionName).filter(name=>name&&name!=='none'));
@@ -655,7 +698,7 @@ test('one scroll-progress bar, unique view-transition names, GA requested once',
   gaRequests=0;
   await page.goto('/');
   await page.waitForLoadState('load');
-  await expect.poll(()=>gaRequests,{timeout:6000}).toBe(1);
+  await expect.poll(()=>gaRequests,{timeout:9000}).toBe(1); // GA loads 5s after load (or on first interaction)
   await page.waitForTimeout(1500);
   expect(gaRequests).toBe(1);
   expect(await page.evaluate(()=>document.querySelectorAll('script[src*="googletagmanager"]').length)).toBe(1);
@@ -681,6 +724,12 @@ test('reduced motion shows everything at once; no JavaScript still shows everyth
   await noJsContext.close();
 });
 
+test('minified CSS bundles are up to date with the source files', async () => {
+  const fs=require('node:fs');
+  const {build}=require('../../tools/build-css.cjs');
+  for(const [name,css] of Object.entries(build())) expect(fs.readFileSync(path.join(__dirname,'../..',name),'utf8'),`${name}: run npm run build:css`).toBe(css);
+});
+
 test('brief preview mirrors the form as plain text, copies, and is never stored or sent', async ({page}) => {
   const requests=[];
   page.on('request',r=>requests.push(r.url()+(r.postData()||'')));
@@ -696,7 +745,7 @@ test('brief preview mirrors the form as plain text, copies, and is never stored 
   expect(requests.filter(r=>/zebra/i.test(r))).toEqual([]);
 });
 
-for(const url of ['/','/projects/pulse/','/projects/beautify/','/projects/magnet-masala/','/404.html']) {
+for(const url of ['/','/projects/pulse/','/projects/beautify/','/projects/magnet-masala/','/projects/portfolio-website/','/404.html']) {
   test(`no horizontal overflow, broken local files or script errors: ${url}`, async ({page}) => {
     test.setTimeout(90000);
     const problems=[];

@@ -55,7 +55,8 @@
     }
 
     // Phones and tablets get a single still frame: the CSS aurora carries the ambient motion there.
-    get animated() { return !reduceMotion.matches && !lite && !coarse; }
+    // Drawn once as a still frame everywhere: a canvas redrawn every frame competes with scrolling.
+    get animated() { return false; }
 
     sync() {
       const run = this.visible && !document.hidden && this.animated;
@@ -383,19 +384,40 @@
   let footerInView = false;
   let lastScroll = 0;
   let scrollingUp = false;
+  // The page height is measured when it changes, not on every scroll frame (a read there forces a
+  // full layout), and the ring and buttons are only touched when what they show changes.
+  let scrollMax = 0;
+  let ringOffset = -1;
+  let ringTimer = 0;
+  let topShown;
+  let ctaShown;
+  // The ring catches up once scrolling pauses. Redrawing it on every scroll frame (or easing it
+  // there with a transition) repainted the whole page each frame; the bar at the top of the
+  // screen already shows live progress on the GPU.
+  const paintRing = () => {
+    ringTimer = 0;
+    const fraction = scrollMax > 0 ? clamp(scrollY / scrollMax, 0, 1) : 0;
+    const offset = Math.round((1 - fraction) * 100);
+    if (offset !== ringOffset) { ringOffset = offset; ring.style.strokeDashoffset = String(offset); }
+  };
   const updateTopButton = () => {
     scrollFrame = 0;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const fraction = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
-    ring.style.strokeDashoffset = String(100 - fraction * 100);
-        topButton.classList.toggle('is-visible', scrollY > innerHeight * .9 && !footerInView);
+    // Read everything first, then write: a read after a write makes the browser restyle early.
+    const y = scrollY;
+    const showTop = y > innerHeight * .9 && !footerInView;
+    clearTimeout(ringTimer);
+    ringTimer = setTimeout(paintRing, 140);
+    if (showTop !== topShown) { topShown = showTop; topButton.classList.toggle('is-visible', showTop); }
     // The floating button steps aside while reading down and returns on the way up.
-    if (Math.abs(scrollY - lastScroll) > 6) { scrollingUp = scrollY < lastScroll; lastScroll = scrollY; }
-    projectCta.classList.toggle('is-visible', scrollingUp && scrollY > innerHeight * .9 && !footerInView && !contactInView);
+    if (Math.abs(y - lastScroll) > 6) { scrollingUp = y < lastScroll; lastScroll = y; }
+    const showCta = scrollingUp && showTop && !contactInView;
+    if (showCta !== ctaShown) { ctaShown = showCta; projectCta.classList.toggle('is-visible', showCta); }
   };
   const requestTopUpdate = () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateTopButton); };
+  const measureTop = () => { scrollMax = document.documentElement.scrollHeight - innerHeight; requestTopUpdate(); };
   window.addEventListener('scroll', requestTopUpdate, { passive: true });
-  window.addEventListener('resize', requestTopUpdate, { passive: true });
+  window.addEventListener('resize', measureTop, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(measureTop).observe(document.body);
   const footer = document.querySelector('.site-footer, .pulse-footer');
   if (footer && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
@@ -409,7 +431,7 @@
       requestTopUpdate();
     }).observe(contactSection);
   }
-  updateTopButton();
+  measureTop();
 
   /* ---------- Ticker rows: always long enough to cover the screen ---------- */
   // Each row slides by half its length per loop, so the row must be at least twice the viewport
@@ -431,7 +453,7 @@
 
   /* ---------- Pause decorative CSS animations while their section is off-screen ---------- */
   if ('IntersectionObserver' in window) {
-    const pausable = document.querySelectorAll('.depot-page, .marquee, .project-card--pulse, .skill-card, .state-lab-section, .contact-section, .pulse-hero, .pulse-status-section');
+    const pausable = document.querySelectorAll('.depot-page, .marquee, .project-card, .experience-item, .skill-card, .state-lab-section, .contact-section, .pulse-hero, .pulse-status-section');
     const pauser = new IntersectionObserver(entries => {
       entries.forEach(entry => entry.target.classList.toggle('fx-paused', !entry.isIntersecting));
     }, { rootMargin: '80px 0px' });

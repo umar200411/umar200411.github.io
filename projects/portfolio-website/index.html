@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="A case study of umarsaeedqureshi.com, the portfolio Umar Saeed Qureshi designed and built: plain HTML, CSS and JavaScript, light and dark themes, smooth scrolling on phones, and automated browser and accessibility tests.">
+  <meta name="author" content="Umar Saeed Qureshi">
+  <meta name="theme-color" content="#05070f">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    /* Runs before first paint: applies the saved or system theme, enables reveal styling, and picks an effects tier. */
+    (function (root, nav) {
+      var connection = nav.connection || {};
+      root.classList.add('js');
+      var theme = null;
+      try { theme = localStorage.getItem('theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      root.setAttribute('data-theme', theme);
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f6fb' : '#05070f');
+
+      if (connection.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2)) root.classList.add('fx-lite');
+      // Browsers without cross-document view transitions get a short fade-in instead.
+      if (!('onpagereveal' in window)) root.classList.add('vt-fallback');
+      setTimeout(function () { if (!window.__siteReady) { window.__revealFallback = true; root.classList.remove('js'); } }, 4000);
+    })(document.documentElement, navigator);
+  </script>
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Umar Saeed Qureshi">
+  <meta property="og:title" content="This Website Case Study | Portfolio Website — Umar Saeed Qureshi">
+  <meta property="og:description" content="How I built this portfolio: plain HTML, CSS and JavaScript, light and dark themes, smooth scrolling on phones, and automated browser and accessibility tests.">
+  <meta property="og:url" content="https://umarsaeedqureshi.com/projects/portfolio-website/">
+  <meta property="og:image" content="https://umarsaeedqureshi.com/assets/og/portfolio-website.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Case study of this website: Umar Saeed Qureshi's portfolio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="This Website Case Study | Portfolio Website — Umar Saeed Qureshi">
+  <meta name="twitter:description" content="How I built this portfolio: plain HTML, CSS and JavaScript, light and dark themes, smooth scrolling on phones, and automated browser and accessibility tests.">
+  <meta name="twitter:image" content="https://umarsaeedqureshi.com/assets/og/portfolio-website.jpg">
+  <meta name="twitter:image:alt" content="Case study of this website: Umar Saeed Qureshi's portfolio">
+  <link rel="canonical" href="https://umarsaeedqureshi.com/projects/portfolio-website/">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/inter.woff2" crossorigin>
+  <link rel="preload" as="image" type="image/webp" href="../../assets/projects/portfolio-website/home-desktop.webp" fetchpriority="high">
+  <link rel="stylesheet" href="../../case.min.css?v=20261206-10">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "This Website Case Study",
+    "url": "https://umarsaeedqureshi.com/projects/portfolio-website/",
+    "about": {"@type": "WebSite", "name": "Umar Saeed Qureshi", "url": "https://umarsaeedqureshi.com/"},
+    "author": {"@type": "Person", "name": "Umar Saeed Qureshi", "url": "https://umarsaeedqureshi.com/"}
+  }
+  </script>
+  <title>This Website Case Study | Portfolio Website — Umar Saeed Qureshi</title>
+</head>
+<body class="case-study-page case-study-page--site">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+    <div id="top" class="page-top" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Umar Saeed Qureshi, home">umar<span class="brand-spark" aria-hidden="true">✳</span><small>DEV / DESIGN / SHIP</small></a>
+      <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
+        <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#about">About</a><a href="/#experience">Experience</a><a href="/#contact">Contact</a><a class="nav-resume" href="/assets/Umar-Saeed-Qureshi-Resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="/#contact" class="nav-contact">Start a project <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z"/></svg></button><button class="nav-toggle" type="button" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span></button></div>
+    </div>
+  </header>
+  <main id="main" class="case-main">
+    <nav class="breadcrumbs container" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#work">Projects</a><span aria-hidden="true">/</span><span aria-current="page">This website</span></nav>
+    <section class="case-hero case-hero--site" aria-labelledby="case-title">
+      <div class="container case-hero-grid case-hero-grid--web">
+        <div data-reveal class="case-hero-copy reveal">
+          <a class="case-back" href="/#work">← Back to projects</a>
+          <span class="section-kicker"><span class="kicker-dot"></span> PROJECT 003 / RESPONSIVE PORTFOLIO WEBSITE</span>
+          <h1 id="case-title" data-vt-title="portfolio-website">This website <span>A portfolio that shows the work, and is part of it.</span></h1>
+          <p>The site you're on. It shows my apps and websites, lets visitors explore an interactive container depot, and makes it quick to get in touch, on a phone or a laptop.</p>
+          <dl class="case-glance">
+            <div><dt>Role</dt><dd>Solo: design, build, deploy</dd></div>
+            <div><dt>Platform</dt><dd>Responsive website</dd></div>
+            <div><dt>Stack</dt><dd>HTML · CSS · JavaScript · GSAP on desktop</dd></div>
+            <div><dt>Status</dt><dd><span class="case-glance-live"></span>Live: you're on it</dd></div>
+          </dl>
+          <div class="case-actions"><a class="button button-lime" data-magnetic href="https://github.com/umar200411/umar200411.github.io" target="_blank" rel="noopener noreferrer">View the code <span class="button-arrow" aria-hidden="true">↗</span></a><a class="case-text-link" href="/#work">All projects <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <div data-reveal class="case-web-previews reveal">
+          <figure class="case-browser-frame" data-vt-media="portfolio-website" data-lab-tilt><div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><b>umarsaeedqureshi.com</b></div><img src="../../assets/projects/portfolio-website/home-desktop.webp" width="1440" height="900" fetchpriority="high" decoding="async" alt="This website's home page on a desktop screen: the headline beside the interactive container depot."><figcaption>DESKTOP / HOME PAGE</figcaption></figure>
+          <figure class="case-mobile-frame"><img src="../../assets/projects/portfolio-website/home-phone-390.webp" width="390" height="844" loading="lazy" decoding="async" alt="This website's home page on a phone."><figcaption>MOBILE / 390 PX</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="overview-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> OVERVIEW</span><h2 id="overview-title">One site for apps and websites.</h2></div>
+        <div class="case-prose"><p>I build Flutter apps and websites, so my portfolio has to show both: an app on Google Play, a live online store, an app I'm building now, and the site itself.</p><p>Each project has its own case study. Screenshots are real, and concept art is labelled as concept art, never passed off as a screenshot.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="problem-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> THE PROBLEM</span><h2 id="problem-title">A portfolio has to prove the work.</h2></div>
+        <div class="case-prose"><p>Clients and hiring managers decide quickly. They want to see what I've built, check that it's real, and reach me without filling in a long form, often on a phone.</p><p>The site is part of the pitch too. If a web developer's own site is slow or awkward on a phone, that says more than any project description.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="goals-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> GOALS</span><h2 id="goals-title">Fast, honest, easy to use.</h2><p>What the site needed to get right.</p></div>
+        <div class="case-feature-grid">
+          <article><span>01</span><h3>Show real work</h3><p>Live projects with real screenshots, and links to Google Play, the live store and the code.</p></article>
+          <article><span>02</span><h3>Feel fast on any phone</h3><p>Phones scroll natively and get a lighter set of effects. Desktops get the full motion.</p></article>
+          <article><span>03</span><h3>Work for everyone</h3><p>Keyboard navigation, visible focus, a reduced-motion mode, and contrast checked in both themes.</p></article>
+          <article><span>04</span><h3>Make contact easy</h3><p>Email, WhatsApp, or a quick brief that writes the message for you.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="journey-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> VISITOR FLOW</span><h2 id="journey-title">Four ways in.</h2><p>How a visitor gets from the first screen to a message.</p></div>
+        <ol class="journey-flow">
+          <li><span>01</span><h3>Explore</h3><p>Click a container in the depot for a short summary of my work, skills or contact details.</p></li>
+          <li><span>02</span><h3>Browse</h3><p>Filter projects by mobile apps or websites and flip through each one's screenshots.</p></li>
+          <li><span>03</span><h3>Read</h3><p>Open a case study for the problem, the decisions and the results.</p></li>
+          <li><span>04</span><h3>Get in touch</h3><p>Pick a project type and timeline, and send the brief by email or WhatsApp.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="challenges-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> KEY CHALLENGES &amp; DECISIONS</span><h2 id="challenges-title">The tricky parts.</h2><p>What made this harder than it looks, and what I decided.</p></div>
+        <div class="case-challenges">
+          <article><span>01</span><h3>Smooth scrolling on phones</h3><p class="case-challenge"><b>Challenge</b> Scroll effects measured the page on every frame and redrew parts of it as you scrolled, which is costly on a phone.</p><p class="case-decision"><b>Decision</b> Phones scroll natively and skip the animation library. Scroll code only reads the scroll position, effects pause when they're off-screen, and the phone mock-up's tilt runs on the GPU. In a scripted scroll test in Chrome at phone size, that cut the number of repaints by more than 80%.</p></article>
+          <article><span>02</span><h3>Two themes, one set of colours</h3><p class="case-challenge"><b>Challenge</b> A light theme can't just invert the dark one: neon accents that stand out on black are hard to read on white.</p><p class="case-decision"><b>Decision</b> Every colour is a theme token with a dark and a light value. Accent fills stay the same in both themes, text colours shift to keep enough contrast, and device mock-ups stay dark on purpose.</p></article>
+          <article><span>03</span><h3>Motion that doesn't get in the way</h3><p class="case-challenge"><b>Challenge</b> Motion makes a portfolio memorable, but it can slow a page down, and some people get motion sickness from it.</p><p class="case-decision"><b>Decision</b> The animation library loads only on desktops with a mouse or trackpad, after the page has loaded. With "reduce motion" turned on, everything is shown without movement.</p></article>
+          <article><span>04</span><h3>Changes that don't break things</h3><p class="case-challenge"><b>Challenge</b> A site that changes often can quietly break: a missing image description, a colour that's too faint, a layout that overflows on a small phone.</p><p class="case-decision"><b>Decision</b> Playwright tests run on every pull request in GitHub Actions. They check the layout at phone and desktop widths, the interactive parts, and WCAG 2.2 AA rules with axe, in both themes.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--dark" aria-labelledby="architecture-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> HOW IT FITS TOGETHER</span><h2 id="architecture-title">A static site, no framework.</h2><p>The main pieces and what each one does.</p></div>
+        <div class="architecture-flow" role="list" aria-label="How this website is built and delivered">
+          <div role="listitem"><span>01 / PAGES</span><h3>HTML + CSS</h3><p>Plain HTML pages, with the CSS combined into one minified file per kind of page.</p></div>
+          <span class="architecture-arrow" aria-hidden="true">→</span>
+          <div role="listitem"><span>02 / BEHAVIOUR</span><h3>JavaScript</h3><p>Plain JavaScript for the depot, galleries, palette and brief. GSAP adds motion on desktop.</p></div>
+          <span class="architecture-arrow" aria-hidden="true">→</span>
+          <div role="listitem"><span>03 / DELIVERY</span><h3>GitHub Pages</h3><p>Hosted on GitHub Pages with a custom domain. Tests run in GitHub Actions on every pull request.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="screens-title">
+      <div class="container">
+        <div class="case-section-heading"><span class="section-kicker"><span class="kicker-dot"></span> SCREENS</span><h2 id="screens-title">Around the site.</h2><p>Real screenshots of the site, on a desktop and on a phone.</p></div>
+        <div class="case-screenshot-grid case-screenshot-grid--web">
+          <figure><img src="../../assets/projects/portfolio-website/work-desktop.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Work section on desktop: the heading, the project filters and the featured Beautify card."><figcaption><span>01 / PROJECTS</span><strong>Filters and screenshot galleries for every project.</strong></figcaption></figure>
+          <figure><img src="../../assets/projects/portfolio-website/state-lab-light-desktop.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The State Lab section in the light theme: a booking demo with idle, loading, success, error and empty states."><figcaption><span>02 / STATE LAB · LIGHT THEME</span><strong>An interactive demo of how app screens handle state.</strong></figcaption></figure>
+          <figure><img src="../../assets/projects/portfolio-website/palette-desktop.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Ctrl K command palette open over the Work section, filtered to the case studies."><figcaption><span>03 / COMMAND PALETTE</span><strong>Ctrl K jumps to any section, project or contact link.</strong></figcaption></figure>
+          <figure><img src="../../assets/projects/portfolio-website/case-study-desktop.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The top of the Beautify case study on desktop, with the app's Discover screen in a phone frame."><figcaption><span>04 / CASE STUDIES</span><strong>Each project gets its own page.</strong></figcaption></figure>
+        </div>
+        <div class="case-screenshot-grid case-screenshot-grid--phone case-screenshot-grid--spaced">
+          <figure><img src="../../assets/projects/portfolio-website/menu-phone-640.webp" width="640" height="1385" loading="lazy" decoding="async" alt="This website on a phone with the menu open: links to each section and a Start a project button."><figcaption><span>05 / PHONE MENU</span><strong>A full-width menu with one clear call to action.</strong></figcaption></figure>
+          <figure><img src="../../assets/projects/portfolio-website/brief-phone-640.webp" width="640" height="1385" loading="lazy" decoding="async" alt="The quick brief form on a phone in the light theme, with a project type and timeline picked and the message preview filled in."><figcaption><span>06 / QUICK BRIEF</span><strong>Pick a few options and the message writes itself.</strong></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="role-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> MY ROLE</span><h2 id="role-title">All of it.</h2></div>
+        <div class="case-prose"><p>I designed and built the site on my own: the layout and visual style, the interactive depot, the copy, the tests and the hosting setup. I keep improving it, and the automated tests check every pull request.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" aria-labelledby="results-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> RESULTS</span><h2 id="results-title">Live, and tested.</h2></div>
+        <div class="case-prose">
+          <ul class="case-results"><li><strong>Live</strong><span>You're on it</span></li><li><strong>2 themes</strong><span>Light and dark, checked for contrast</span></li><li><strong>80%+ fewer</strong><span>Repaints in a phone-size scroll test</span></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section case-section--tint" aria-labelledby="code-title">
+      <div class="container case-two-column">
+        <div><span class="section-kicker"><span class="kicker-dot"></span> CODE</span><h2 id="code-title">Read the code.</h2></div>
+        <div class="case-prose"><p>The code for this site is public on GitHub, tests included.</p><a class="button button-dark" href="https://github.com/umar200411/umar200411.github.io" target="_blank" rel="noopener noreferrer">View the repository <span class="button-arrow" aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+    <section class="case-closing case-closing--site"><div class="container"><span class="section-kicker"><span class="kicker-dot"></span> WANT A SITE LIKE THIS?</span><h2>Let's build<br><em>yours.</em></h2><a class="button button-lime" data-magnetic href="/#contact">Get in touch <span class="button-arrow" aria-hidden="true">↗</span></a></div></section>
+    <nav class="next-project container" aria-label="Next project">
+      <a class="next-project-link" href="/projects/pulse/"><span class="next-project-label">NEXT PROJECT <span aria-hidden="true">→</span></span><strong data-vt-title="pulse">Pulse</strong><small>An all-in-one app for students, in development</small></a>
+    </nav>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a href="/" class="footer-brand" aria-label="umar, portfolio home">umar<span>✳</span></a><p>© <span id="year">2026</span> UMAR SAEED QURESHI<br><span>BASED IN PAKISTAN</span></p><div class="footer-links"><a href="mailto:umar@umarsaeedqureshi.com">EMAIL ↗</a><a href="https://github.com/umar200411/" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/umar-saeed-qureshi-8a6484296/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a></div><a class="back-to-top" href="#top">BACK TO TOP ↑</a></div></footer>
+  <script src="../../script.js?v=20261206-10" defer></script>
+  <script src="../../effects.js?v=20261206-10" defer></script>
+  <script src="../../motion-loader.js?v=20261206-10" defer></script>
+  <script src="../../lab.js?v=20261206-10" defer></script>
+</body>
+</html>

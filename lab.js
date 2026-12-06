@@ -38,7 +38,9 @@
     elements.forEach(el => observer.observe(el));
   };
 
-  if (!reduced) {
+  // The sweep and the decode redraw text on every frame while a section scrolls in. Desktops have
+  // the headroom for that; on phones and tablets they would compete with the scroll, so they skip it.
+  if (!reduced && finePointer) {
     // Gradient sweep across the accent words ("built.", "Let's talk.", ...).
     onceInView([...document.querySelectorAll('.accent-text, .section-heading h2 em, .contact-section h2 em')],
       el => el.classList.add('lab-sweep'));
@@ -64,8 +66,10 @@
       requestAnimationFrame(frame);
     };
     onceInView([...document.querySelectorAll('.section-kicker, .pulse-section-kicker, .pulse-eyebrow, .next-project-label')], decode, '0px 0px -8% 0px');
+  }
 
-    // Press ripple.
+  if (!reduced) {
+    // Press ripple (a short GPU animation, so phones keep it as tap feedback).
     const rippleTargets = '.button, .hero-path, .nav-contact, .depot-talk, .depot-intro-link, .project-filter, .demo-control, .state-control, .brief-copy, .lab-palette-hint';
     document.addEventListener('pointerdown', event => {
       const host = event.target.closest?.(rippleTargets);
@@ -117,6 +121,7 @@
     ...sections.map(([label, id]) => ({ label, hint: 'Section', href: `${home}#${id}` })),
     { label: 'Beautify case study', hint: 'Project', href: '/projects/beautify/' },
     { label: 'Magnet Masala case study', hint: 'Project', href: '/projects/magnet-masala/' },
+    { label: 'This website case study', hint: 'Project', href: '/projects/portfolio-website/' },
     { label: 'Pulse concept', hint: 'Project', href: '/projects/pulse/' },
     { label: 'Resume (PDF)', hint: 'Download', href: '/assets/Umar-Saeed-Qureshi-Resume.pdf', external: true },
     { label: 'Email Umar', hint: 'Contact', href: 'mailto:umar@umarsaeedqureshi.com' },
@@ -176,7 +181,7 @@
     dialog = document.createElement('dialog');
     dialog.className = 'lab-palette';
     dialog.setAttribute('aria-label', 'Jump to a section, project or contact');
-    dialog.innerHTML = '<input class="lab-palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="lab-cmd-list" aria-autocomplete="list" placeholder="Jump to… (sections, projects, resume, email)" spellcheck="false" autocomplete="off"><ul class="lab-palette-list" id="lab-cmd-list" role="listbox" aria-label="Results" data-lenis-prevent></ul><div class="lab-palette-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>';
+    dialog.innerHTML = '<input class="lab-palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="lab-cmd-list" aria-autocomplete="list" placeholder="Jump to… (sections, projects, resume, email)" spellcheck="false" autocomplete="off"><ul class="lab-palette-list" id="lab-cmd-list" role="listbox" aria-label="Results"></ul><div class="lab-palette-foot" aria-hidden="true"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>';
     input = dialog.querySelector('input');
     list = dialog.querySelector('ul');
     input.addEventListener('input', () => { active = 0; render(); });

@@ -7,12 +7,16 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 - `index.html` — all page content and SEO metadata
 - `site.css` — shared design system with light and dark themes (tokens, header, sections, footer) for every page
 - `depot.css` — the interactive container-depot hero
-- `case-study.css` — Beautify, Magnet Masala, and Pulse case-study pages
+- `case-study.css` — Beautify, Magnet Masala, This website (`projects/portfolio-website/`) and Pulse case-study pages
 - `refresh.css` — the 2026 refresh, loaded last on every page: self-hosted fonts, larger depot containers, tighter section rhythm, fuller project cards, State Lab slots, FAQ and footer layouts. Remove its `<link>` to compare with the older styling
 - `assets/illustrations/` — drawn concept art for Pulse (labelled as illustrations, never as screenshots)
 - `lab.css` / `lab.js` — the "precision tech lab" layer, loaded last: aurora glow, film grain, glass rims with a turning gradient border on hover, gradient sweep on accent words, decoding mono eyebrows, pointer tilt and sheen on mock-ups, depot HUD (corner brackets, status readout, scan line), press ripple, cross-page View Transitions and a Ctrl K / ⌘K command palette. All decorative: static with reduced motion, lighter on phones, off on `fx-lite` devices
 - `404.html` — custom not-found page (GitHub Pages serves it automatically; `.htaccess` points Apache at it)
 - `docs/TODO-umar.md` — every placeholder that still needs real facts
+- `home.min.css`, `case.min.css`, `base.min.css` — what the pages actually load: one minified stylesheet per page type, built from the CSS files above. **After editing any `.css` file, run `npm run build:css`** (the test suite fails if a bundle is out of date)
+- Scroll-driven motion (end of `lab.css`): the hero lifts away, project mock-ups drift and closing headlines grow in, all driven by CSS scroll timelines on the compositor, so they cost no JavaScript
+- `motion-loader.js` — loads GSAP and `animations.js` after the page has loaded, and only on desktops with a mouse (not on phones, with reduced motion, or on low-power devices). Scrolling is always native (no smooth-scroll library), and phones keep the CSS animations
+- Speed notes: Google Analytics loads on the first scroll/tap/key press or 5 seconds after load; on phones, below-the-fold sections use `content-visibility: auto` and the hero headline is painted without animation
 - `script.js` — sticky header, mobile menu, reveal animations, galleries, copy-email interaction
 - `effects.js` — visual effects layer: hero starfield, contact particle field, hero/card pointer spotlights, floating back-to-top progress ring, and off-screen animation pausing. Effects scale to the device (fewer particles, 30 fps and capped pixel density on touch devices, static on low-power devices that the inline head script flags with `fx-lite`) and render a single still frame for `prefers-reduced-motion`
 - Images: pages load the `.webp` versions of the portrait and screenshots (about 83% smaller); the original `.png`/`.jpg` files stay for social-preview tags and as source files
@@ -68,6 +72,7 @@ The site is live at `https://umarsaeedqureshi.com`, served by GitHub Pages from 
 - Fresh, uncropped Beautify screenshots at 2×
 - Testimonials from clients or managers (the section is ready and hidden)
 - 2–4 additional project case studies
+- Retake the screenshots in `assets/projects/portfolio-website/` after a visible redesign, so the site's own case study shows the current version
 
 
 ## Your final setup
