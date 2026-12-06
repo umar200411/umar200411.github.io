@@ -245,9 +245,11 @@ body::after { content: ""; display: none; position: fixed; z-index: 90; inset: 0
 [data-vt-title="beautify"] { view-transition-name: vt-beautify-title; }
 [data-vt-title="magnet-masala"] { view-transition-name: vt-magnet-title; }
 [data-vt-title="pulse"] { view-transition-name: vt-pulse-title; }
+[data-vt-title="portfolio-website"] { view-transition-name: vt-site-title; }
 [data-vt-media="beautify"] { view-transition-name: vt-beautify-media; }
 [data-vt-media="magnet-masala"] { view-transition-name: vt-magnet-media; }
 [data-vt-media="pulse"] { view-transition-name: vt-pulse-media; }
+[data-vt-media="portfolio-website"] { view-transition-name: vt-site-media; }
 [hidden] [data-vt-title], [hidden] [data-vt-media], [hidden][data-vt-title], [hidden][data-vt-media] { view-transition-name: none; }
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22, .8, .25, 1); }
 ::view-transition-old(root) { animation: lab-vt-out .22s ease-in both; }
@@ -328,6 +330,8 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
+    /* The Beautify phone also turns upright as it passes (script.js does this only as a fallback). */
+    .project-phone { animation-name: lab-phone-drift; }
 
     /* Big closing headlines grow into place. */
     :is(#contact-title, .next-project-link strong, .case-closing h2, .pulse-cta h2) {
@@ -342,6 +346,8 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
 @keyframes lab-hero-lift { to { translate: 0 -70px; opacity: .45; } }
 @keyframes lab-hero-sink { to { translate: 0 -26px; } }
 @keyframes lab-drift { from { translate: 0 34px; } to { translate: 0 -34px; } }
+/* With the -2deg base turn in .project-phone's transform: -5deg on the way in, +2deg on the way out. */
+@keyframes lab-phone-drift { from { translate: 0 34px; rotate: -3deg; } to { translate: 0 -34px; rotate: 4deg; } }
 @keyframes lab-settle { from { scale: .9; opacity: .35; } to { scale: 1; opacity: 1; } }
 
 /* ---------- Motion budget: keep scrolling smooth on every machine ---------- */
@@ -399,12 +405,27 @@ kbd { padding: 3px 6px; border: 1px solid var(--line-strong); border-radius: 6px
 .case-glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; max-width: 560px; margin: 22px 0 26px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--line); }
 .case-glance > div { padding: 13px 16px; background: var(--bg-raised); }
 .case-glance dt { margin-bottom: 4px; color: var(--muted); font: 500 12px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.case-glance dd { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 15px; line-height: 1.35; }
+.case-glance dd { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .case-glance-live { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 22%, transparent); }
 :root[data-theme="light"] .case-glance-live { background: #4d7c0f; }
 @media (max-width: 340px) { .case-glance { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .case-glance dd { font-size: 14px; } .case-glance > div { padding: 11px 13px; } }
 @media (max-width: 900px) {
   .depot-intro .depot-intro-actions { margin-top: 18px; }
-  .hero-proof { flex-direction: column; gap: 2px; }
+  /* The live-work links take their own row, so the GitHub and LinkedIn buttons sit together below them. */
+  .hero-proof { flex: 1 1 100%; flex-direction: column; gap: 2px; }
+}
+
+/* ---------- Phones and tablets: nothing repaints on its own while the page scrolls ---------- */
+/* Animated SVG drawings and moving gradient text are redrawn by the main thread on every frame
+   (unlike transforms and opacity, which the GPU moves), so on a phone they compete with the
+   scroll itself. Here they hold still; desktops keep them. */
+@media (hover: none), (pointer: coarse) {
+  .experience-item.in-view :is(.ea-plant, .ea-pin, .ea-link), .skill-network :is(.net-link, .net-node), .contact-section h2 em { animation: none; }
+  /* Content is simply there: no fade-up per block. On a phone a fade mostly reads as content
+     arriving late during a flick, and each one moved the block to its own layer and back, which
+     repainted the page twice. Small extras (the process line, icon pops) still play in view. */
+  .js .reveal, .js .reveal.in-view { opacity: 1; transform: none; transition: none; }
+  /* The 3D transform exists for the desktop hover tilt; on touch it only cost a GPU layer per card. */
+  .js .skill-card.reveal.in-view, .js .service-card.reveal.in-view { transform: none; }
 }

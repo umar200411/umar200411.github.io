@@ -37,3 +37,8 @@ Acquisition date for the assets in this file: **2026-10-11**. Screenshots are st
 
 - `assets/character-still-{480,800,1200,1672}.{webp,avif}` are resized exports of `character-still.png` for the hero `srcset` (the 1672 px file is the full-size original). Made with Pillow; no new artwork.
 - The Beautify Google Play screenshots are only 414 × 896 at the source (`=s0` on the Play CDN returns the same size), and the Discover screenshot is already cropped on its left edge in the store listing itself. The site now shows each screenshot whole (`object-fit: contain`); a fresh, uncropped capture from the app at 2× would fix the edge. See the TODO in `index.html`.
+
+## 6 December 2026
+
+- `assets/projects/portfolio-website/*.webp` are screenshots of this website itself, taken in Chromium with Playwright from a local copy of the current code (desktop 1440 × 900; phone 390 × 844 at 2×, saved at 390 and 640 px wide) and saved as WebP. They show the home page, the Work section, the State Lab in the light theme, the Ctrl K palette, the Beautify case study, the phone menu and the quick brief with a project type and timeline picked. No names, emails or messages were entered.
+- `assets/og/portfolio-website.jpg` is the social preview card for the new case study, made with `tools/generate-og-cards.cjs` from the home-page screenshot above.

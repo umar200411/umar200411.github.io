@@ -141,30 +141,46 @@ document.addEventListener('click', event => {
 
 const cssScrollProgress = !reduceMotion.matches && Boolean(window.CSS?.supports?.('animation-timeline: scroll()'));
 const compactLayout = window.matchMedia('(max-width: 900px)');
+// Sizes are measured only when they can change (load, resize, content growing), never while
+// scrolling: reading a size in a scroll handler makes the browser lay out the page every frame.
 let scrollPending = false;
-function updateScrollUI() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const fraction = max > 0 ? Math.min(1, scrollY / max) : 0;
-  // Browsers with CSS scroll timelines drive the bar themselves (see lab.css).
-  if (progress && !cssScrollProgress) progress.style.transform = `scaleX(${fraction})`;
-  header?.classList.toggle('scrolled', scrollY > 14);
+let scrollMax = 0;
+let heroBottom = 0;
+let headerScrolled;
+let headerShown;
+function measureScrollUI() {
+  scrollMax = document.documentElement.scrollHeight - innerHeight;
   // The hero has its own navigation; the compact header takes over once it scrolls away.
-  const heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight - 120 : 0;
-  // On phones the compact header is the only navigation, so it is always shown there.
-  const headerVisible = scrollY > heroBottom || compactLayout.matches;
-  header?.classList.toggle('is-visible', headerVisible);
-  // While it is parked off-screen, the compact header (and its menu button) stays out of the tab order.
-  if (header && heroSection) header.inert = !headerVisible && !document.body.classList.contains('menu-open');
+  heroBottom = heroSection ? heroSection.offsetTop + heroSection.offsetHeight - 120 : 0;
+  updateScrollUI();
+}
+function updateScrollUI() {
   scrollPending = false;
+  const y = scrollY;
+  // Browsers with CSS scroll timelines drive the bar themselves (see lab.css).
+  if (progress && !cssScrollProgress) progress.style.transform = `scaleX(${scrollMax > 0 ? Math.min(1, y / scrollMax) : 0})`;
+  // Classes change only when the state does, so most scroll frames write nothing at all.
+  const scrolled = y > 14;
+  if (scrolled !== headerScrolled) { headerScrolled = scrolled; header?.classList.toggle('scrolled', scrolled); }
+  // On phones the compact header is the only navigation, so it is always shown there.
+  const shown = y > heroBottom || compactLayout.matches;
+  if (shown !== headerShown) { headerShown = shown; header?.classList.toggle('is-visible', shown); }
+  // While it is parked off-screen, the compact header (and its menu button) stays out of the tab order.
+  if (header && heroSection) {
+    const inert = !shown && !document.body.classList.contains('menu-open');
+    if (header.inert !== inert) header.inert = inert;
+  }
 }
 window.addEventListener('scroll', () => {
   if (!scrollPending) { scrollPending = true; requestAnimationFrame(updateScrollUI); }
 }, { passive: true });
 window.addEventListener('resize', () => {
-  updateScrollUI();
+  measureScrollUI();
   if (innerWidth > 1023) closeMenu();
 }, { passive: true });
-updateScrollUI();
+// Late images, fonts and opened sections change the page height; re-measure only then.
+if ('ResizeObserver' in window) new ResizeObserver(measureScrollUI).observe(document.body);
+measureScrollUI();
 
 // With room for every step side by side, all four start open; smaller screens keep one open.
 if (window.matchMedia('(min-width: 1200px)').matches) {
@@ -227,7 +243,7 @@ document.querySelectorAll('.screenshot-gallery').forEach(gallery => {
       if (target.classList.contains('browser-preview')) {
         const mobileLayout = control.dataset.layout === 'mobile';
         target.classList.toggle('is-mobile', mobileLayout);
-        target.closest('.project-media--magnet')?.classList.toggle('is-mobile-preview', mobileLayout);
+        target.closest('.project-media')?.classList.toggle('is-mobile-preview', mobileLayout);
       }
       controls.forEach(item => {
         const selected = item === control;
@@ -240,9 +256,11 @@ document.querySelectorAll('.screenshot-gallery').forEach(gallery => {
   });
 });
 
-// Scroll-linked phone tilt: one layout read per frame, and only while the showcase is on screen.
+// Scroll-linked phone tilt. Browsers with CSS scroll timelines run it on the compositor (lab.css);
+// elsewhere this fallback does one layout read per frame, only while the showcase is on screen.
 const phoneShowcase = document.querySelector('.project-media--beautify');
-if (phoneShowcase && !reduceMotion.matches) {
+const cssScrollMotion = Boolean(window.CSS?.supports?.('animation-timeline: view()'));
+if (phoneShowcase && !reduceMotion.matches && !cssScrollMotion) {
   let showcaseFrame = 0;
   let showcaseVisible = !('IntersectionObserver' in window);
   const updatePhoneShowcase = () => {
@@ -284,6 +302,9 @@ if ('IntersectionObserver' in window) {
 // Scroll-triggered reveals with a graceful fallback for older browsers.
 const revealElements = [...document.querySelectorAll('.reveal')];
 if ('IntersectionObserver' in window && !reduceMotion.matches) {
+  // The watched area reaches far above the screen, so an element that a fast flick or an anchor
+  // jump carries past the viewport between frames still counts as seen, without measuring
+  // anything while the page scrolls.
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -291,7 +312,7 @@ if ('IntersectionObserver' in window && !reduceMotion.matches) {
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+  }, { threshold: 0.08, rootMargin: '100000px 0px -32px 0px' });
   revealElements.forEach(element => {
     // Siblings that arrive together are staggered (capped so long grids don't drag).
     const siblings = [...element.parentElement.children].filter(child => child.classList.contains('reveal'));
@@ -299,20 +320,6 @@ if ('IntersectionObserver' in window && !reduceMotion.matches) {
     if (siblings.length > 1) element.style.setProperty('--reveal-delay', `${Math.min(index, 4) * 70}ms`);
     observer.observe(element);
   });
-  // A fast flick or anchor jump can carry a short element past the viewport between frames,
-  // so the observer never sees it intersect. Reveal anything already scrolled into or past view.
-  let pending = revealElements, queued = false;
-  const sweep = () => {
-    queued = false;
-    pending = pending.filter(element => {
-      if (element.classList.contains('in-view')) return false;
-      if (element.getBoundingClientRect().top < innerHeight) { element.classList.add('in-view'); observer.unobserve(element); return false; }
-      return true;
-    });
-    if (!pending.length) removeEventListener('scroll', onScroll);
-  };
-  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
-  addEventListener('scroll', onScroll, { passive: true });
 } else {
   revealElements.forEach(element => element.classList.add('in-view'));
 }

@@ -1,11 +1,12 @@
 /* ==========================================================================
-   Case study pages (Beautify, Magnet Masala, Pulse).
+   Case study pages (Beautify, Magnet Masala, this website, Pulse).
    Builds on site.css tokens so every page shares one visual system.
    ========================================================================== */
 
 .case-study-page, .pulse-case-page { --accent: var(--cyan); }
 .case-study-page--beautify { --accent: var(--pink); }
 .case-study-page--magnet { --accent: var(--orange); }
+.case-study-page--site { --accent: var(--violet); }
 
 .case-main, .pulse-case-main { padding-top: var(--header-h); }
 .case-study-page .site-header, .pulse-case-page .site-header { transform: none; }
@@ -277,3 +278,5 @@
 :root[data-theme="light"] .pulse-screen-placeholder { background: radial-gradient(80% 60% at 50% 30%, rgba(14,165,233,.08), transparent 70%), var(--bg-raised); }
 /* The Living Sky illustration is a night sky in both themes, so its title stays light. */
 .pulse-living-placeholder { --text: #eef1fb; color: #eef1fb; }
+/* A second screenshot grid right after the first (the phone shots under the desktop ones). */
+.case-screenshot-grid--spaced { margin-top: 24px; }

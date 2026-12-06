@@ -7,7 +7,7 @@ This is the static portfolio website for **Umar Saeed Qureshi**, Flutter & Web D
 - `index.html` — all page content and SEO metadata
 - `site.css` — shared design system with light and dark themes (tokens, header, sections, footer) for every page
 - `depot.css` — the interactive container-depot hero
-- `case-study.css` — Beautify, Magnet Masala, and Pulse case-study pages
+- `case-study.css` — Beautify, Magnet Masala, This website (`projects/portfolio-website/`) and Pulse case-study pages
 - `refresh.css` — the 2026 refresh, loaded last on every page: self-hosted fonts, larger depot containers, tighter section rhythm, fuller project cards, State Lab slots, FAQ and footer layouts. Remove its `<link>` to compare with the older styling
 - `assets/illustrations/` — drawn concept art for Pulse (labelled as illustrations, never as screenshots)
 - `lab.css` / `lab.js` — the "precision tech lab" layer, loaded last: aurora glow, film grain, glass rims with a turning gradient border on hover, gradient sweep on accent words, decoding mono eyebrows, pointer tilt and sheen on mock-ups, depot HUD (corner brackets, status readout, scan line), press ripple, cross-page View Transitions and a Ctrl K / ⌘K command palette. All decorative: static with reduced motion, lighter on phones, off on `fx-lite` devices
@@ -72,6 +72,7 @@ The site is live at `https://umarsaeedqureshi.com`, served by GitHub Pages from 
 - Fresh, uncropped Beautify screenshots at 2×
 - Testimonials from clients or managers (the section is ready and hidden)
 - 2–4 additional project case studies
+- Retake the screenshots in `assets/projects/portfolio-website/` after a visible redesign, so the site's own case study shows the current version
 
 
 ## Your final setup

@@ -423,7 +423,9 @@
 .case-results { display: grid; gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .case-results li { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .case-results strong { font: 700 clamp(22px, 2.4vw, 28px)/1 var(--display); letter-spacing: -.03em; }
-.case-results span { color: var(--muted); font-size: 15px; }
+.case-results span { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+/* .case-prose lines its children up at the start, which shrank the results grid to two narrow columns. */
+.case-prose > .case-results { align-self: stretch; }
 .next-project { padding-block: clamp(40px, 6vw, 72px); }
 .next-project-link { position: relative; display: grid; gap: 8px; padding: clamp(26px, 4vw, 44px); overflow: hidden; border: 1px solid var(--line-strong); border-radius: 28px; color: var(--text); background: var(--bg-raised); text-decoration: none; transition: border-color .3s ease, transform .3s var(--ease); }
 .next-project-link:hover { border-color: color-mix(in srgb, var(--lime) 50%, transparent); transform: translateY(-3px); }

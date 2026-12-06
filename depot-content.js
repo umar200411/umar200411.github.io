@@ -17,6 +17,7 @@ window.umarDepotContent = {
     },
     entries:[
       ['Magnet Masala','An online store for a Pakistani spice brand. Browse, fill a basket, and the order goes out as a WhatsApp message.',['Live website','https://magnetmasala.com/'],['Case study','/projects/magnet-masala/']],
+      ['This website','The portfolio you\'re on, built in plain HTML, CSS and JavaScript, with light and dark themes and a lighter version for phones.',['Case study','/projects/portfolio-website/'],['Source code','https://github.com/umar200411/umar200411.github.io']],
       ['Pulse · in development','One app for a student\'s day: classes, tasks, study sessions and routines. Concept and progress so far.',['Read the concept','/projects/pulse/?from=depot']]
     ],
     links:[['Full project details ↓','#work'],["Let's talk ↗",'mailto:umar@umarsaeedqureshi.com?subject=Project%20inquiry']]

@@ -1,6 +1,7 @@
 // Regenerates the social preview cards in assets/og/ (1200x630 JPEGs used by og:image / twitter:image).
 // Usage: start a local server (python3 -m http.server 4173 --bind 127.0.0.1), then run: npm run og-cards
 // Edit the text in the `cards` object below if your headline or projects change.
+// Pass card names to regenerate only those, e.g. npm run og-cards -- portfolio-website
 const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require(path.join(process.cwd(), 'node_modules/playwright'));
@@ -51,6 +52,13 @@ const cards = {
      <div class="sub">An online store for a Pakistani spice brand, with WhatsApp ordering.</div>
      <div class="foot"><span class="pill">Read the case study ↗</span>umarsaeedqureshi.com</div>`,
     `<div class="art" style="width:600px"><div class="halo" style="background:radial-gradient(circle,rgba(255,154,82,.3),rgba(143,128,255,.12) 45%,transparent 68%)"></div><div style="position:relative;width:520px;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#0b0d14;box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 70px -20px rgba(255,154,82,.5);transform:translateX(70px)"><div style="display:flex;gap:6px;padding:10px 12px;background:#121521"><i style="width:9px;height:9px;border-radius:50%;background:#ff5f57"></i><i style="width:9px;height:9px;border-radius:50%;background:#febc2e"></i><i style="width:9px;height:9px;border-radius:50%;background:#28c840"></i></div><img src="${base}assets/projects/magnet-masala/home-desktop.webp" style="display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top"></div></div>`),
+  'portfolio-website': page(
+    `<div class="brand">umar<span>✳</span></div>
+     <div class="kicker"><span class="dot"></span>CASE STUDY · THIS WEBSITE</div>
+     <h1>This website<em>✳</em></h1>
+     <div class="sub">The portfolio you're on: plain HTML, CSS and JavaScript, tuned for phones, with automated tests.</div>
+     <div class="foot"><span class="pill">Read the case study ↗</span>umarsaeedqureshi.com</div>`,
+    `<div class="art" style="width:600px"><div class="halo" style="background:radial-gradient(circle,rgba(143,128,255,.34),rgba(77,226,255,.12) 45%,transparent 68%)"></div><div style="position:relative;width:520px;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#0b0d14;box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 70px -20px rgba(143,128,255,.55);transform:translateX(70px)"><div style="display:flex;gap:6px;padding:10px 12px;background:#121521"><i style="width:9px;height:9px;border-radius:50%;background:#ff5f57"></i><i style="width:9px;height:9px;border-radius:50%;background:#febc2e"></i><i style="width:9px;height:9px;border-radius:50%;background:#28c840"></i></div><img src="${base}assets/projects/portfolio-website/home-desktop.webp" style="display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top"></div></div>`),
   pulse: page(
     `<div class="brand">umar<span>✳</span></div>
      <div class="kicker"><span class="dot" style="background:#4de2ff;box-shadow:0 0 0 6px rgba(77,226,255,.18),0 0 18px rgba(77,226,255,.8)"></span>CASE STUDY · IN DEVELOPMENT</div>
@@ -64,7 +72,8 @@ const cards = {
   const browser = await chromium.launch();
   const tab = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await tab.goto(base + 'robots.txt');
-  for (const [name, html] of Object.entries(cards)) {
+  const only = process.argv.slice(2);
+  for (const [name, html] of Object.entries(cards).filter(([name]) => !only.length || only.includes(name))) {
     await tab.setContent(html, { waitUntil: 'networkidle' });
     await tab.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); });
     const file = path.join(out, `${name}.jpg`);
